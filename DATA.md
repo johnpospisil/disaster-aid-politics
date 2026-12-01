@@ -5,10 +5,12 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 
 | Dataset | Source | Retrieved | Coverage | Rows | Notes |
 |---|---|---|---|---|---|
-| OpenFEMA Disaster Declarations Summaries (v2) | `https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries` | 2026-12-01 | 1953–2026 | 70,620 (declaration × area); 5,289 unique disasters (2,950 DR, 661 EM, 1,678 FM) | Refreshed 2026-11-18 |
-| OpenFEMA Declaration Denials (v1) | `https://www.fema.gov/api/open/v1/DeclarationDenials` | 2026-12-01 | 1953–2026-07 | 1,303 (881 Major Disaster, 422 Emergency) | All `Turndown`; 26 tribal; 58 states/territories |
-| OpenFEMA PA Funded Projects Details (v2) | `https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails` | 2026-12-01 | sample: declared 2024 | 25,637 projects (852,151 total) | 92 disasters; $11.15 bn federal share obligated (nominal) |
-| OpenFEMA Housing Assistance Owners (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceOwners` | 2026-12-01 | sample: 2024 DRs | 16,130 (disaster × zip) | 56 disasters; $4.22 bn IHP approved. Renters: `HousingAssistanceRenters` v2 |
+| OpenFEMA Disaster Declarations Summaries (v2) | `https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries.parquet` | 2026-12-01 | declared 1953-05-02 → 2026-11-26 | 70,620 (declaration × area); 5,289 unique disasters (2,950 DR, 661 EM, 1,678 FM) | Refreshed 2026-11-18 |
+| OpenFEMA FEMA Web Disaster Declarations (v1) | `https://www.fema.gov/api/open/v1/FemaWebDisasterDeclarations.parquet` | 2026-12-01 | 1953 → 2026-11-26 | 5,294 (one per declaration) | Refreshed 2026-11-18 |
+| OpenFEMA Declaration Denials (v1) | `https://www.fema.gov/api/open/v1/DeclarationDenials.parquet` | 2026-12-01 | 1953–2026-07 | 1,303 (881 Major Disaster, 422 Emergency) | All `Turndown`; 26 tribal; 58 states/territories |
+| OpenFEMA PA Funded Projects Details (v2) | `https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails.parquet` | 2026-12-01 | declared 1998-08-26 → 2026-10-27 | 852,151 projects; 1,811 disasters | $286.0 bn federal share obligated (nominal); 92 MB |
+| OpenFEMA Housing Assistance Owners (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceOwners.parquet` | 2026-12-01 | declared 2002 → 2026 | 161,236 (disaster × zip); 639 disasters | Refreshed 2026-12-01 |
+| OpenFEMA Housing Assistance Renters (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceRenters.parquet` | 2026-12-01 | declared 2002 → 2026 | 148,750 (disaster × zip); 638 disasters | Refreshed 2026-12-01 |
 | NOAA Storm Events details | `https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/` | 2026-12-01 | 1950–2026, one file per year | 2024: 69,802 events, 51 columns | See NOAA notes below |
 | FEMA per-capita impact indicators | Federal Register (notices + 1999 rule), built by `scripts/build_pc_thresholds.py` → [data/reference/pc_thresholds.csv](data/reference/pc_thresholds.csv) | 2026-12-01 | statewide FY1986–FY2027; countywide FY2002–FY2027 | 68 | Every row cites its FR notice (citation, doc number, URL) |
 | CPI-U (annual average) | BLS CUUR0000SA0 via FRED `CPIAUCNS` → [data/reference/cpi_u.csv](data/reference/cpi_u.csv) | 2026-12-01 | 1970–2026 | 57 | 2025 = 11 months (Oct 2025 not published); 2026 = Jan–Oct |
@@ -18,6 +20,14 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 ## P02 access-check findings (2026-12-01)
 
 The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample pulls are saved in `data/raw/p02_sample/`, which git ignores.
+
+### OpenFEMA full ingest (P04, 2026-12-01)
+- Run `make ingest-fema` (`src/dap/ingest/openfema.py`). Each dataset comes from FEMA's **full-file parquet export** (`…/<Dataset>.parquet`), and the download is checked against the catalog `recordCount` and for duplicate keys. Results are logged in `data/raw/openfema/manifest.json`, which records lastRefresh, the retrieval time, row counts, warnings and columns. A dataset is downloaded again only if its `lastRefresh` changes, or with `--force`.
+- **Why not page through the API:** paging PA Funded Projects Details took about 18 minutes, and the API's own `$inlinecount` (852,055) didn't match the catalog `recordCount` (852,151) or the rows actually returned (852,151). The full files took 4.5 minutes for all six datasets and match the catalog exactly. Paging is still available with `--paged`.
+- PA Funded Projects Details has no `id` field; its unique key is `hash`.
+- **Coverage limits:** **PA project data covers disasters declared from 1998-08-26 on** (2 in 1998, 57 in 1999). **IA housing data covers declarations from 2002 on.** So FEMA aid dollars can't be a damage measure before about 1999, aid models run on 1999–2026, and IA on 2002–2026.
+- All six datasets match the catalog with no duplicate keys.
+- Date columns come through as text in the exports, and P05 parses them. The denial dated 0999-08-05 becomes NaT.
 
 ### OpenFEMA: other datasets that may be useful
 - `FemaWebDisasterDeclarations` v1 (5,294 rows): one row per declaration, so it may be simpler for P05 than collapsing the Summaries.

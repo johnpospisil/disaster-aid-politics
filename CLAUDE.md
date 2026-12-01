@@ -13,7 +13,7 @@ Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). R
 - **Data layout:** `data/raw/` (downloaded, never edited, git-ignored), `data/interim/`, `data/processed/` (parquet), `data/reference/` (small hand-curated CSVs with a cited source on every row or in DATA.md). Figures go to `reports/figures/`.
 - **Reproducibility:** every download is scripted and cached; record source URL, retrieval date and row counts in `DATA.md`. No hand-edited data except in `data/reference/`.
 - **Neutrality:** run every model for every administration and present them all the same way. Use neutral wording; describe associations, never intent (spec §5 "What you won't claim").
-- **Analysis window (decided 2026-12-01):** the main damage-controlled models (approval, PPML, timing, RD) run on **1996–2026**, because NOAA before 1996 records only hail, wind and tornado. For 1980–95, report approval rates and timing without the damage control, and use FEMA PA obligations as a fallback damage measure. State this window plainly wherever administrations are compared.
+- **Analysis window (decided 2026-12-01):** the main damage-controlled models (approval, PPML, timing, RD) run on **1996–2026**, because NOAA before 1996 records only hail, wind and tornado. For 1980–95, report approval rates and timing descriptively, without a damage control. (FEMA PA obligations can't serve as a fallback there because PA project data starts with 1998–99 declarations, as P04 found.) Aid-amount models (PPML) run on 1999–2026 and IA analyses on 2002–2026. State this window plainly wherever administrations are compared.
 - **Money:** all dollar figures inflation-adjusted to 2025 dollars (CPI-U), and labeled as such.
 - **Charts:** follow the `dataviz` skill; one shared theme in `src/dap/viz/theme.py`.
 
@@ -27,7 +27,7 @@ Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). R
 
 ### Phase 1 — OpenFEMA ingest and request panel (Week 1)
 
-- [ ] **P04: OpenFEMA ingest.** Write `src/dap/ingest/openfema.py`: paginated, cached downloads of Declarations Summaries, declaration denials, PA Funded Projects Details and IA datasets (Housing Assistance / registrations summary) to `data/raw/openfema/`, saved as parquet. Add a `make ingest-fema` target.
+- [x] ✅ DONE! **P04: OpenFEMA ingest.** Write `src/dap/ingest/openfema.py`: paginated, cached downloads of Declarations Summaries, declaration denials, PA Funded Projects Details and IA datasets (Housing Assistance / registrations summary) to `data/raw/openfema/`, saved as parquet. Add a `make ingest-fema` target. _Done 2026-12-01: 6 datasets via FEMA full-file parquet exports (paging was slow and its counts didn't match); all row counts match the catalog, no duplicate keys; PA covers 1998–2026 declarations and IA 2002–2026; manifest.json logs refresh dates and counts; 23 tests pass._
 - [ ] **P05: Request panel.** Write `src/dap/build/requests.py` to combine declarations (collapsed from declaration × county to one row per request) and denials into a single request-level table: state, incident type, incident begin/end, request date, decision date, outcome (approved/denied), declaration type (DR/EM/FM), programs. Document the matching rules in DATA.md.
 - [ ] **P06: Panel validation.** Test annual major-disaster declaration counts against FEMA's published annual counts (`tests/test_counts.py`). Report denial coverage by year and set the first year with reliable denial data. Create a figure showing requests per year split into approved and denied, with the coverage cutoff marked.
 
