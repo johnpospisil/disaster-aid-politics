@@ -8,11 +8,11 @@
 
 ---
 
-## 0. Day-one access check
-- [ ] Query the OpenFEMA API for Disaster Declarations Summaries and check for a declaration denials dataset (**check its current name and coverage**).
-- [ ] Download Public Assistance Funded Projects Details and Individual Assistance datasets for a sample year.
-- [ ] Download the NOAA Storm Events database (CSV by year) and check damage-estimate fields.
-- [ ] Check FEMA's per-capita damage indicator thresholds by fiscal year (published in the Federal Register).
+## 0. Day-one access check ✅ DONE (2026-12-01; findings in DATA.md)
+- [x] Query the OpenFEMA API for Disaster Declarations Summaries and check for a declaration denials dataset (**check its current name and coverage**).
+- [x] Download Public Assistance Funded Projects Details and Individual Assistance datasets for a sample year.
+- [x] Download the NOAA Storm Events database (CSV by year) and check damage-estimate fields.
+- [x] Check FEMA's per-capita damage indicator thresholds by fiscal year (published in the Federal Register).
 
 ## 1. The question
 
