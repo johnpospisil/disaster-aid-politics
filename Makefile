@@ -1,4 +1,4 @@
-.PHONY: setup test lint ingest-fema ingest-noaa ingest-ref build models figures report all clean
+.PHONY: ref-thresholds setup test lint ingest-fema ingest-noaa ingest-ref build models figures report all clean
 
 UV := uv run
 
@@ -16,6 +16,9 @@ ingest-fema:
 
 ingest-noaa:
 	$(UV) python -m dap.ingest.noaa_storms
+
+ref-thresholds:
+	$(UV) python scripts/build_pc_thresholds.py
 
 ingest-ref:
 	$(UV) python -m dap.ingest.thresholds

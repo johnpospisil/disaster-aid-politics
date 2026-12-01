@@ -13,16 +13,17 @@ Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). R
 - **Data layout:** `data/raw/` (downloaded, never edited, git-ignored), `data/interim/`, `data/processed/` (parquet), `data/reference/` (small hand-curated CSVs with a cited source on every row or in DATA.md). Figures go to `reports/figures/`.
 - **Reproducibility:** every download is scripted and cached; record source URL, retrieval date and row counts in `DATA.md`. No hand-edited data except in `data/reference/`.
 - **Neutrality:** run every model for every administration and present them all the same way. Use neutral wording; describe associations, never intent (spec §5 "What you won't claim").
+- **Analysis window (decided 2026-12-01):** the main damage-controlled models (approval, PPML, timing, RD) run on **1996–2026**, because NOAA before 1996 records only hail, wind and tornado. For 1980–95, report approval rates and timing without the damage control, and use FEMA PA obligations as a fallback damage measure. State this window plainly wherever administrations are compared.
 - **Money:** all dollar figures inflation-adjusted to 2025 dollars (CPI-U), and labeled as such.
 - **Charts:** follow the `dataviz` skill; one shared theme in `src/dap/viz/theme.py`.
 
 ## Prompts
 
-### Phase 0 — Setup and access checks (spec §0)
+### Phase 0 — Setup and access checks (spec §0) ✅ DONE
 
 - [x] ✅ DONE! **P01: Repo scaffold.** Create the repo skeleton from spec §7 (`pyproject.toml` with uv, `Makefile`, `src/dap/` packages, `tests/`, `data/` folders, `.gitignore`, README.md and DATA.md stubs), run `git init`, and confirm `uv run pytest` passes on an empty test. _Done 2026-12-01: skeleton + 15 module stubs, Python 3.12 pinned, uv.lock created, git initialized (no commit yet); smoke test and ruff pass._
 - [x] ✅ DONE! **P02: Day-one access check.** Query the OpenFEMA API: confirm the Disaster Declarations Summaries endpoint, find the current name and year coverage of the declaration denials dataset, and pull one sample year of Public Assistance Funded Projects Details and Individual Assistance data. Download one year of NOAA Storm Events details CSV and inspect the damage fields (`DAMAGE_PROPERTY`, `DAMAGE_CROPS` formats like "10K"). Write the findings (endpoints, fields, coverage, gaps) into DATA.md and tick the §0 boxes in the spec. _Done 2026-12-01: DeclarationDenials v1 (1,303 turndowns) stacks cleanly with Declarations Summaries (no shared request numbers); request→decision timing valid from 1980; NOAA before 1996 covers only hail/wind/tornado, so main damage-controlled models should run 1996–2026; threshold notices found for 2011–26 with gaps._
-- [ ] **P03: Reference tables.** Build `data/reference/pc_thresholds.csv` (FEMA statewide and countywide per-capita indicator by fiscal year, each row citing its Federal Register notice) and `data/reference/cpi_u.csv`. Add `src/dap/ingest/thresholds.py` to load them, and tests that check years are continuous and values increase over time.
+- [x] ✅ DONE! **P03: Reference tables.** Build `data/reference/pc_thresholds.csv` (FEMA statewide and countywide per-capita indicator by fiscal year, each row citing its Federal Register notice) and `data/reference/cpi_u.csv`. Add `src/dap/ingest/thresholds.py` to load them, and tests that check years are continuous and values increase over time. _Done 2026-12-01: 68 cited threshold rows (statewide FY1986–2027, countywide FY2002–2027) parsed from 52 FR notices + 1999 rule; CPI-U 1970–2026 from BLS/FRED; `to_real()`/`threshold_for()` helpers; 12 tests pass. Statewide bar lost 35% of real value 1986→2000, flat since._
 
 ### Phase 1 — OpenFEMA ingest and request panel (Week 1)
 

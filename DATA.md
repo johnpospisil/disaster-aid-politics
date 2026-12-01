@@ -10,8 +10,8 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 | OpenFEMA PA Funded Projects Details (v2) | `https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails` | 2026-12-01 | sample: declared 2024 | 25,637 projects (852,151 total) | 92 disasters; $11.15 bn federal share obligated (nominal) |
 | OpenFEMA Housing Assistance Owners (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceOwners` | 2026-12-01 | sample: 2024 DRs | 16,130 (disaster × zip) | 56 disasters; $4.22 bn IHP approved. Renters: `HousingAssistanceRenters` v2 |
 | NOAA Storm Events details | `https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/` | 2026-12-01 | 1950–2026, one file per year | 2024: 69,802 events, 51 columns | See NOAA notes below |
-| FEMA per-capita indicators | Federal Register API, FEMA notices | 2026-12-01 (search only) | 2011–2026 found | — | Built in P03 |
-| CPI-U | _P03_ | | | | |
+| FEMA per-capita impact indicators | Federal Register (notices + 1999 rule), built by `scripts/build_pc_thresholds.py` → [data/reference/pc_thresholds.csv](data/reference/pc_thresholds.csv) | 2026-12-01 | statewide FY1986–FY2027; countywide FY2002–FY2027 | 68 | Every row cites its FR notice (citation, doc number, URL) |
+| CPI-U (annual average) | BLS CUUR0000SA0 via FRED `CPIAUCNS` → [data/reference/cpi_u.csv](data/reference/cpi_u.csv) | 2026-12-01 | 1970–2026 | 57 | 2025 = 11 months (Oct 2025 not published); 2026 = Jan–Oct |
 | Census population | _P08_ | | | | |
 | Elections / governors / Senate | _P10_ | | | | |
 
@@ -45,9 +45,18 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
   - **Implication:** the main damage-controlled models should use 1996–2026. For 1980–95, use other damage measures, such as FEMA PA obligations for approved requests, or run a smaller tornado and severe-storm analysis. This affects P09 and P19, and how the spec's question about administrations since 1980 can be answered.
 - Damage is blank much more often in 1996 (76%) than in 2024 (22%), so the quality of damage reporting improves over time.
 
-### FEMA per-capita indicator thresholds
-- The Federal Register API (FEMA agency, search "per capita indicator") found the statewide indicator notices for 2011–2020, 2023, 2024 and 2026, and the countywide notices for 2011–2026.
-- **Gaps to fill in P03:** the statewide notices for FY2021, FY2022 and FY2025, and every year before 2011. Before 2011 the indicator was $1 per capita from 1986 to 1998 and then adjusted each year for inflation (44 CFR 206.48); the pre-API notices need to be found in the Federal Register archive on govinfo.
+### FEMA per-capita impact indicators (P03, 2026-12-01)
+- FEMA uses the **statewide** indicator (44 CFR 206.48(a)(1)) and the **countywide** indicator (for designating areas) as damage benchmarks for Public Assistance. They are published each fall as "Notice of Adjustment of Statewide/Countywide Per Capita **Impact** Indicator". These are different from the "Statewide Per Capita Indicator for Recommending a **Cost Share** Adjustment" notices, which are excluded here.
+- **FY2002–FY2027:** both indicators come from yearly FR notices (52 notices), which the builder script parses. The parsed values were checked by hand on FY2010 (decreased to $1.29 after the 2009 CPI deflation, 74 FR 51297) and FY2016 ("will remain at $1.41", 80 FR 61836).
+- **FY2001:** statewide $1.04, from 65 FR 61170 ("Notice of Adjustment of Disaster Grant Amounts"). No countywide value was published, so it is left blank rather than backed out of the CPI change.
+- **FY1986–FY2000:** statewide $1.00. The 1999 final rule (64 FR 47697) describes "$1.00 per capita as an indicator for Public Assistance … in use without change for the past fifteen years" in 1985 dollars, and starts inflation indexing from then on. FY1986 is therefore an approximate start; before it there was no formal indicator. No countywide indicator existed before FY2002.
+- **FY2026 was published late:** the notices came out on 2026-09-29, effective retroactively from 2025-10-01. The FY2027 notices followed on 2026-11-06.
+- **Rule change from FY2024:** the indicator applies by **incident start date** rather than declaration date (`applies_by` column). `threshold_for()` takes whichever date fits.
+- **Real value:** in 2025 dollars, the statewide indicator fell from $2.99 (FY1986) to $1.93 (FY2000), a 35% drop, and has stayed between $1.92 and $1.96 since FY2001. So a fixed nominal threshold before 2001 became easier to meet over time, which matters for comparing approval rates across the 1980s and 1990s. See `reports/figures/ref_pc_threshold_real.png`.
+
+### CPI-U
+- `to_real(amount, year)` converts to 2025 dollars using the annual-average CPI-U.
+- BLS skipped October 2025 because of the lapse in appropriations, so the 2025 average uses 11 months. The 2026 average is partial (Jan–Oct) and must be refreshed once the year is complete.
 
 ## Matching rules
 
