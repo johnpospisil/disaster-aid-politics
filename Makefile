@@ -1,0 +1,46 @@
+.PHONY: setup test lint ingest-fema ingest-noaa ingest-ref build models figures report all clean
+
+UV := uv run
+
+setup:
+	uv sync
+
+test:
+	$(UV) pytest -q
+
+lint:
+	$(UV) ruff check src tests
+
+ingest-fema:
+	$(UV) python -m dap.ingest.openfema
+
+ingest-noaa:
+	$(UV) python -m dap.ingest.noaa_storms
+
+ingest-ref:
+	$(UV) python -m dap.ingest.thresholds
+	$(UV) python -m dap.ingest.population
+	$(UV) python -m dap.ingest.elections
+
+build:
+	$(UV) python -m dap.build.requests
+	$(UV) python -m dap.build.damage
+	$(UV) python -m dap.build.politics
+
+models:
+	$(UV) python -m dap.models.approval
+	$(UV) python -m dap.models.aid_ppml
+	$(UV) python -m dap.models.timing
+	$(UV) python -m dap.models.threshold_rd
+
+figures:
+	$(UV) python -m dap.viz.figures
+	$(UV) python -m dap.viz.maps
+
+report:
+	quarto render report/index.qmd
+
+all: ingest-fema ingest-noaa ingest-ref build models figures report
+
+clean:
+	rm -rf data/interim/* data/processed/* reports/figures/* reports/tables/*

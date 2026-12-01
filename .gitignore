@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# data: raw/interim/processed are rebuilt by the pipeline; reference/ is committed
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+report/_freeze/
+report/*_files/
+report/index.html
