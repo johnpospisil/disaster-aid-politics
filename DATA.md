@@ -14,7 +14,7 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 | NOAA Storm Events details | `https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/` (newest revision per year) → `data/interim/noaa_events.parquet` | 2026-12-02 | events beginning 1980–2026 | 2,001,966 events (357 MB raw .gz; 50 MB parquet) | `data/raw/noaa/manifest.json` lists each file and its row count |
 | FEMA per-capita impact indicators | Federal Register (notices + 1999 rule), built by `scripts/build_pc_thresholds.py` → [data/reference/pc_thresholds.csv](data/reference/pc_thresholds.csv) | 2026-12-01 | statewide FY1986–FY2027; countywide FY2002–FY2027 | 68 | Every row cites its FR notice (citation, doc number, URL) |
 | CPI-U (annual average) | BLS CUUR0000SA0 via FRED `CPIAUCNS` → [data/reference/cpi_u.csv](data/reference/cpi_u.csv) | 2026-12-01 | 1970–2026 | 57 | 2025 = 11 months (Oct 2025 not published); 2026 = Jan–Oct |
-| Census population | _P08_ | | | | |
+| Census population (county & state, July 1) | Census PEP: e8089co.txt (1980s), 99c8_00.txt (1990s), co-est00int-tot.csv (2000s), cc-est2020int-agesex-SS.csv (2010s), co-est2025-alldata.csv (V2025) → `data/interim/population_{county,state}.parquet` | 2026-12-02 | 1980–2025 (+2026 carried forward) | 147,688 county-years (3,141–3,144 counties/yr); 2,397 state-years | State = sum of counties; matches Census state rows exactly |
 | Elections / governors / Senate | _P10_ | | | | |
 
 ## P02 access-check findings (2026-12-01)
@@ -66,6 +66,22 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
 - **⚠️ NOAA misses some of the costliest recent disasters.** Every Wildfire and High Wind event for the **January 2025 Los Angeles fires** (Palisades and Eaton, 7 Jan 2025) is recorded as **$0.00K**. NOAA's 2025 total is only $4.9 bn, and the fourth quarter of 2024, which includes Hurricane Milton, is only $2.8 bn. NOAA damage is an estimate made by the local NWS office and can be zero or far too low for exactly the catastrophic events that get declared. This is the spec's risk "NOAA damage estimates are poor", now confirmed. **P09 and P19 must therefore** (a) flag requests where NOAA damage is $0 or missing, (b) use other severity measures: deaths and injuries, number of events and counties hit, FEMA PA obligations for approved requests from 1999, and declared county counts, and (c) run robustness checks without NOAA damage.
 - One event (id 5338997, a 2003 waterspout) has no state. It is kept, and drops out of the state joins.
 - Figure: `reports/figures/p07_noaa_damage_by_year.png`.
+
+### Population (P08, 2026-12-02)
+- Run `python -m dap.ingest.population` (`src/dap/ingest/population.py`). Raw files are cached in `data/raw/census/`. Coverage is the 50 states and DC; territories are not included and are flagged out by `state_or_dc` in the panel.
+- **Sources by decade:** 1980–89 intercensal (`e8089co.txt`, 1980 = the April 1980 census count); 1990–99 CO-99-8 (`99c8_00.txt`, July); 2000–09 intercensal (`co-est00int-tot.csv`); 2010–19 2010–2020 intercensal (released 2024; `cc-est2020int-agesex-SS.csv`, YEAR codes 2–11 = July 2010–2019); 2020–25 Vintage 2025 (`co-est2025-alldata.csv`).
+- **2026:** Vintage 2026 is not out yet (Census releases state totals from late December), so the 2025 values are copied forward and marked `carried_forward = True`. Rerun once V2026 is published.
+- **Parsing problems fixed:**
+  - The 1980s file is fixed-width text in 5-year blocks, and long county names wrap onto a second line. It is parsed by tokens.
+  - **Two county lines in Census's 1990s file are corrupted** (NUL bytes): Sevier Co., UT (49041) and Windsor Co., VT (50027). Each is the only damaged county in its state, so it is filled exactly as state total minus the other counties (`source = census_co-99-8_residual`). The filled 1996–99 values match the digits still legible on the corrupted lines.
+- **Validation:**
+  - **The summed state totals match the state rows Census prints in each file for all 1,836 state-years** (1980s, 1990s, 2000s, 2020s; the 2010s files carry no state rows).
+  - The US total for 1980 is 226,542,250.
+  - Compared with FRED state series, differences are under 1% except in two cases. In 2010–19 DC and NY differ by up to 3–4%, because we use the 2010–2020 intercensal revision while FRED appears to carry the older postcensal vintage. VT in 1990 differed by 9.6% before the corrupted-line fix.
+- **County definitions change over time:**
+  - **From 2020, Connecticut's 9 planning regions (09110–09190) replace its 8 counties (09001–09015).** NOAA and FEMA may still use the old county codes, which P09 must handle (for example with a crosswalk, or by working at state level for CT).
+  - Other changes: Alaska boroughs, Virginia independent cities (e.g. Bedford city merged 2013), and Broomfield CO (08014, 2001).
+  - Use the county FIPS valid for each year and aggregate to state where needed. All main models work at state level.
 
 ### FEMA per-capita impact indicators (P03, 2026-12-01)
 - FEMA uses the **statewide** indicator (44 CFR 206.48(a)(1)) and the **countywide** indicator (for designating areas) as damage benchmarks for Public Assistance. They are published each fall as "Notice of Adjustment of Statewide/Countywide Per Capita **Impact** Indicator". These are different from the "Statewide Per Capita Indicator for Recommending a **Cost Share** Adjustment" notices, which are excluded here.
