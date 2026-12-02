@@ -132,5 +132,23 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
 
 **Figure:** `reports/figures/p06_requests_per_year.png` shows major-disaster requests per year, approved vs. denied, with the denied share and the coverage cutoffs marked.
 
-### Damage linkage (P09)
-_To be written in P09._
+### Damage linkage (P09): `data/interim/requests_damage.parquet`, built by `python -m dap.build.damage`
+One row per request (4,914), with the request panel plus these columns:
+
+| Measure | Rule |
+|---|---|
+| NOAA match | NOAA events in the **same state** whose begin date falls in **[incident begin − 3 days, incident end + 3 days]**. A missing end date means begin + 7 days, an end date before the begin date means begin, and windows are **capped at 60 days** (146 requests from 1996 on, flagged `noaa_window_capped`). Only NOAA event types that fit the request's hazard group count: severe storm or flood → convective + flood types; tropical → tropical + flood + convective; winter → winter types + flood; fire → Wildfire, Dense Smoke, High/Strong Wind; drought → Drought/Heat; geologic → Tsunami, Debris Flow, Volcanic, Avalanche. NOAA has no earthquake, biological (COVID) or "other" hazards, so those requests get `noaa_hazard_covered = False` and NaN damage. |
+| NOAA sums | `noaa_events`, `noaa_dmg_2025` (property + crops, 2025 $), `noaa_dmg_property_2025`, `noaa_events_with_damage`, `noaa_deaths`, `noaa_injuries`, `noaa_areas` (distinct counties + zones), `noaa_counties`. If events matched but all damage fields are blank, damage = $0. If no events matched, damage = $0 and `noaa_events` = 0. |
+| Per capita and threshold | `state_pop` = state population in the incident year (states + DC only). `noaa_dmg_pc_2025` = NOAA damage per resident. `pc_threshold` = FEMA statewide indicator for the FY of the decision date, or of the incident start from FY2024 (the FEMA rule change). `pc_threshold_2025` converts it with CPI-U for the calendar year before the FY. `noaa_ratio_to_threshold` = damage per capita ÷ threshold, both in 2025 $. |
+| FEMA PA | `pa_fed_2025` = sum of federal share obligated across PA projects (2025 $, by declaration year). `pa_fed_pc_2025` and `pa_ratio_to_threshold` follow from it. **Approved requests with PA data only (declared 1998 on). PA exists only because a request was approved, so it must never be used as a control in approval models.** It serves as a severity check and for the aid models. |
+| Flags | `noaa_full_coverage` (incident 1996 or later). `flag_noaa_zero_or_missing` (hazard covered but NOAA damage ≤ $0). `flag_noaa_below_pa` (FEMA's federal PA share alone exceeds NOAA's total damage, so NOAA clearly undercounts). |
+
+**What the results show (DR requests, states + DC, non-tribal, requested 1996+, n = 2,052):**
+- 95% are for hazards NOAA covers. The other 96 are COVID, earthquakes and "other".
+- Of the covered requests, 89% have NOAA damage above $0, and 4% match no NOAA events.
+- **The median of NOAA damage per resident ÷ FEMA's indicator is 2.20 for approved requests and 0.56 for denied ones.** Damage clearly separates the outcomes, which supports the matching.
+- Spot checks: Katrina in LA ($87 bn NOAA, 817 deaths), Katrina in MS ($43 bn), Harvey ($67 bn) and Ike ($22 bn) are captured. **Sandy in NY ($0.02 bn NOAA vs. $20.8 bn in federal PA) and the 2025 LA wildfires (about $0 NOAA) are not.** Both are flagged `flag_noaa_below_pa`.
+- **For 48% of approved requests with PA data, federal PA alone exceeds NOAA's total damage.** By hazard: winter 77%, fire 52%, flood 51%, severe storm 46%, tropical 35%. NOAA's estimates mostly leave out public-infrastructure, debris and emergency-response costs, which make up most of what FEMA's indicator measures. Rank correlation of NOAA damage with PA: 0.43.
+- **What this means for the analysis:** NOAA damage relative to the threshold is a **noisy severity proxy, not FEMA's damage test.** The approval models should therefore (a) use log damage per capita, plus deaths, injuries and number of counties hit, as controls, (b) include `flag_noaa_zero_or_missing` as a control, and (c) in P19, rerun with deaths and counts only, and drop requests where NOAA is implausibly low. Measurement error in the damage control would bias the political coefficients only if it is correlated with politics, so P19 should check whether NOAA undercounting varies with the political variables.
+- **Not done at state level:** the NWS zone–county crosswalk. All matching is by state, which needs no county mapping. Zone-based events (about 40%) are already included through their state. The crosswalk is only needed for the county-level stretch goal (S01).
+- Figure: `reports/figures/p09_damage_linkage.png`.

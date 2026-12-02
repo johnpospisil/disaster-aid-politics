@@ -1,9 +1,12 @@
 """Project figures. Run `python -m dap.viz.figures` to rebuild all of them."""
 
+import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
+import numpy as np
 import pandas as pd
 from matplotlib.ticker import StrMethodFormatter
 
+from dap.build import damage as dm
 from dap.build import requests as rq
 from dap.ingest import noaa_storms as ns
 from dap.ingest import thresholds as th
@@ -144,7 +147,80 @@ def fig_noaa_damage_by_year() -> list:
     return theme.save(fig, "p07_noaa_damage_by_year")
 
 
-ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year]
+def fig_damage_linkage() -> list:
+    """(a) NOAA damage per capita relative to FEMA's threshold, approved vs denied;
+    (b) NOAA damage vs FEMA PA federal obligations for approved requests."""
+    d = pd.read_parquet(dm.OUT)
+    w = d[(d.request_year >= 1996) & (d.request_type == "major_disaster") & d.state_or_dc & ~d.tribal
+          & d.noaa_hazard_covered]
+    theme.apply()
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12.5, 5.4), gridspec_kw={"wspace": 0.3})
+    blue, orange = theme.SERIES[0], theme.SERIES[1]
+
+    bins = np.linspace(-4, 4, 33)
+    for val, lab, col in [(1, "Approved", blue), (0, "Denied", orange)]:
+        r = w.loc[w.approved == val, "noaa_ratio_to_threshold"]
+        n0 = int((r <= 0).sum())
+        x = np.log10(r[r > 0])
+        h, _ = np.histogram(x, bins=bins)
+        share = h / len(r) * 100
+        ax.step(bins[:-1], share, where="post", color=col, lw=2,
+                label=f"{lab} (n={len(r):,}; {n0 / len(r):.0%} at $0)")
+        med = np.log10(r[r > 0].median())
+        ax.axvline(med, color=col, lw=1, ls=(0, (2, 2)))
+    ax.axvline(0, color=theme.TEXT_2, lw=1)
+    ax.text(-0.08, 15.6, "FEMA threshold \u2192", color=theme.TEXT_2, fontsize=8.5, ha="right")
+    ax.set_xticks([-4, -2, 0, 2, 4], ["0.0001×", "0.01×", "1×", "100×", "10,000×"])
+    ax.set_xlim(-4, 4.2)
+    ax.set_ylim(0, 16.5)
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    ax.set_xlabel("NOAA damage per resident ÷ FEMA statewide indicator")
+    ax.set_ylabel("Share of requests")
+    ax.legend(loc="upper right", fontsize=8.5, bbox_to_anchor=(1.0, 0.93))
+    theme.title(ax, "Damage separates approvals from denials",
+                "Major-disaster requests, states + DC, 1996–2026; dashed = median")
+
+    a = w[(w.approved == 1) & w.pa_fed_2025.notna() & (w.request_year >= 1999)]
+    x = a.noaa_dmg_2025.clip(lower=1e5) / 1e9
+    y = a.pa_fed_2025.clip(lower=1e5) / 1e9
+    ax2.scatter(x, y, s=14, color=blue, alpha=0.45, edgecolor=theme.SURFACE, linewidth=0.4, clip_on=False)
+    lim = [1e-4, 300]
+    ax2.plot(lim, lim, color=theme.TEXT_2, lw=1)
+    ax2.text(60, 105, "FEMA aid = NOAA damage", color=theme.TEXT_2, fontsize=8.5, rotation=45,
+             ha="right", rotation_mode="anchor",
+             path_effects=[pe.withStroke(linewidth=3, foreground=theme.SURFACE)])
+    ax2.set_xscale("log")
+    ax2.set_yscale("log")
+    ax2.set_xlim(*lim)
+    ax2.set_ylim(*lim)
+    ticks = [1e-4, 1e-2, 1, 100]
+    labs = ["$0.1M", "$10M", "$1B", "$100B"]
+    ax2.set_xticks(ticks, labs)
+    ax2.set_yticks(ticks, labs)
+    ax2.grid(axis="x", color=theme.GRID, lw=0.8)
+    ax2.minorticks_off()
+    lab = {4856: "LA wildfires 2025", 4085: "Sandy, NY", 1603: "Katrina, LA", 4332: "Harvey, TX"}
+    for dn, txt in lab.items():
+        r = a[a.disaster_number == dn]
+        if len(r):
+            px, py = max(r.noaa_dmg_2025.iloc[0], 1e5) / 1e9, r.pa_fed_2025.iloc[0] / 1e9
+            ax2.annotate(txt, (px, py), xytext=(6, -2), textcoords="offset points", fontsize=8.5,
+                         color=theme.TEXT, path_effects=[pe.withStroke(linewidth=3, foreground=theme.SURFACE)])
+    above = (a.pa_fed_2025 > a.noaa_dmg_2025.fillna(0)).mean()
+    ax2.text(1.2e-4, 120, f"{above:.0%} of requests above the line:\nNOAA records less damage\nthan FEMA paid out",
+             va="top", color=theme.TEXT, fontsize=8.5)
+    ax2.set_xlabel("NOAA damage (property + crops), floored at $0.1M")
+    ax2.set_ylabel("FEMA Public Assistance, federal share")
+    theme.title(ax2, "NOAA often records less damage than FEMA pays",
+                f"Approved major disasters, 1999–2026 (n={len(a):,}), 2025 $")
+    theme.source(fig, "Sources: OpenFEMA declarations, denials and PA Funded Projects; NOAA Storm Events; Census "
+                      "population; FEMA per-capita indicators (Federal Register). NOAA events matched by state, "
+                      "date window ±3 days and hazard type.")
+    fig.subplots_adjust(bottom=0.2)
+    return theme.save(fig, "p09_damage_linkage")
+
+
+ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage]
 
 if __name__ == "__main__":
     for f in ALL:
