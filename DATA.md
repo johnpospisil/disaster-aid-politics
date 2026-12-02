@@ -20,6 +20,7 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 | Governors | CSPP v2.6 `govparty_c` (1980–2011, ippsr.msu.edu) + Wikidata P39/P102 (2012–2026) + [overrides](data/reference/governor_party_overrides.csv) → `data/interim/governors.parquet` | 2026-12-02 | 1980–2026 | 1,740 intervals | DC = mayor (D) |
 | Senate delegations | Voteview HSall_members.csv → `data/interim/senate_delegation.parquet` | 2026-12-02 | 96th–119th Congress | 1,200 | |
 | Senate committee seats | Stewart & Woon senate_assignments_103-115-3.xls (103rd–115th) + unitedstates/congress-legislators committee-membership-current.yaml snapshots (116th–119th) → `data/interim/senate_committees.parquet` | 2026-12-02 | 103rd–119th (1993–2026) | 850 (50 × 17) | |
+| State boundaries (map) | Census cartographic boundary file `https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip` → `data/raw/census/cb_2024_us_state_20m/` (cached by `dap.viz.maps`) | 2026-12-02 | 2024 vintage, 1:20M | 52 shapes (50 states, DC, PR) | Public domain; projected to USA Contiguous Albers (ESRI:102003), AK scaled 0.35 and moved into an inset |
 
 ## P02 access-check findings (2026-12-01)
 
