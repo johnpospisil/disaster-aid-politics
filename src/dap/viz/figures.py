@@ -6,6 +6,7 @@ import numpy as np
 import pandas as pd
 from matplotlib.ticker import StrMethodFormatter
 
+from dap import eda
 from dap.build import damage as dm
 from dap.build import requests as rq
 from dap.ingest import noaa_storms as ns
@@ -220,7 +221,81 @@ def fig_damage_linkage() -> list:
     return theme.save(fig, "p09_damage_linkage")
 
 
-ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage]
+def fig_declarations_election_years() -> list:
+    """Chart 3: approved major-disaster declarations per year, presidential election years highlighted."""
+    t = eda.per_year(eda.load())
+    ey = eda.election_year_summary(t)
+    theme.apply()
+    fig, ax = plt.subplots(figsize=(10, 4.8))
+    blue = theme.SERIES[0]
+    other = "#c9c9c9"
+    col = [blue if e else other for e in t.pres_election_year]
+    kw = {"width": 0.8, "edgecolor": theme.SURFACE, "linewidth": 0.6}
+    ax.bar(t.index, t.non_covid, color=col, **kw)
+    ax.bar(t.index, t.covid, bottom=t.non_covid, color=col, hatch="////", alpha=0.45, **kw)
+    ax.set_axisbelow(True)
+    ax.text(2020, t.loc[2020].declarations + 1.5, "2020: incl. 57\nCOVID-19", ha="center", va="bottom",
+            fontsize=8.5, color=theme.TEXT)
+    ax.text(2026, t.loc[2026].declarations + 1.5, "partial", ha="center", va="bottom", fontsize=8, color=theme.TEXT_2)
+    m_e, m_o = ey.loc[True, "mean_decl"], ey.loc[False, "mean_decl"]
+    r_e, r_o = ey.loc[True, "mean_ratio_to_trend"], ey.loc[False, "mean_ratio_to_trend"]
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color=blue, label=f"Presidential election year (avg {m_e:.0f}; {r_e:.2f}× local trend)"),
+                       Patch(color=other, label=f"Other years (avg {m_o:.0f}; {r_o:.2f}× local trend)")],
+              loc="upper left", fontsize=8.5)
+    ax.set_xlim(1978.8, 2027.2)
+    ax.set_ylim(0, 125)
+    ax.set_ylabel("Approved declarations")
+    theme.title(ax, "Election years have run slightly above trend — a raw pattern to test, not a finding",
+                "Major disaster declarations approved per calendar year, 50 states + DC; hatched = COVID-19")
+    theme.source(fig, "Source: OpenFEMA Disaster Declarations Summaries v2. Averages and trend ratios for 1980–2025, "
+                      "COVID declarations excluded; local trend = mean of the surrounding 4 years. 2026 is partial.")
+    fig.subplots_adjust(bottom=0.13)
+    return theme.save(fig, "chart3_declarations_election_years")
+
+
+def fig_admin_comparison() -> list:
+    """Chart 2 (draft): approval rate and decision time by administration, raw."""
+    a = eda.by_admin(eda.load())
+    theme.apply()
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(11.5, 5.4), sharey=True, gridspec_kw={"wspace": 0.1})
+    blue = theme.SERIES[0]
+    y = np.arange(len(a))[::-1]
+    labels = [f"{i} ({p})" for i, p in zip(a.index, a.party, strict=True)]
+    ax.hlines(y, a.ci_lo * 100, a.ci_hi * 100, color=blue, lw=2, alpha=0.45)
+    ax.plot(a.approval_rate * 100, y, "o", ms=8, color=blue, mec=theme.SURFACE, mew=2)
+    for yi, (r, n) in zip(y, zip(a.approval_rate, a.requests, strict=True), strict=True):
+        ax.text(r * 100, yi + 0.28, f"{r:.0%}", ha="center", fontsize=8.5, color=theme.TEXT)
+        ax.text(101, yi, f"n={n}", va="center", fontsize=8, color=theme.TEXT_2)
+    ax.set_yticks(y, labels)
+    ax.set_xlim(30, 108)
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    ax.set_xlabel("Share of requests approved (95% CI)")
+    ax.grid(axis="x", color=theme.GRID)
+    ax.grid(axis="y", visible=False)
+    theme.title(ax, "Approval rose for decades; decisions slowed",
+                "Major-disaster requests, 50 states + DC, requested 1980–2026")
+
+    ax2.hlines(y, a.days_p25, a.days_p75, color=blue, lw=6, alpha=0.3)
+    ax2.plot(a.days_median, y, "o", ms=8, color=blue, mec=theme.SURFACE, mew=2)
+    for yi, (m, p90) in zip(y, zip(a.days_median, a.days_p90, strict=True), strict=True):
+        ax2.text(m, yi + 0.28, f"{m:.0f}", ha="center", fontsize=8.5, color=theme.TEXT)
+        ax2.plot(p90, yi, "|", ms=10, color=theme.TEXT_2)
+    ax2.set_xlim(0, 160)
+    ax2.set_xlabel("Days to decision: median (dot), middle 50% (bar), 90th pct (tick)")
+    ax2.grid(axis="x", color=theme.GRID)
+    ax2.grid(axis="y", visible=False)
+    ax2.text(158, y[0] + 0.1, "Trump II: decisions through Nov 2026.\nRequests still pending are not in\nFEMA's data, so recent waits are\nunderstated.",
+             ha="right", va="top", fontsize=8, color=theme.TEXT_2)
+    theme.source(fig, "Source: OpenFEMA Disaster Declarations Summaries v2 and Declaration Denials v1. Raw rates with no "
+                      "damage controls; damage-adjusted comparisons come in P13. Administration = president on the "
+                      "decision date. Timing uses requests with valid request dates.")
+    fig.subplots_adjust(bottom=0.17, left=0.13, right=0.97)
+    return theme.save(fig, "chart2_admin_comparison_draft")
+
+
+ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
+       fig_declarations_election_years, fig_admin_comparison]
 
 if __name__ == "__main__":
     for f in ALL:

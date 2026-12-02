@@ -17,6 +17,7 @@ dependencies = [
     "plotly>=5.24",
     "xlrd>=2.0.2",
     "pyyaml>=6.0.4",
+    "tabulate>=0.10.0",
 ]
 
 [dependency-groups]
@@ -34,3 +35,6 @@ testpaths = ["tests"]
 
 [tool.ruff]
 line-length = 100
+
+[tool.ruff.lint]
+ignore = ["ISC004"]  # implicit string concatenation inside lists is used deliberately for long report lines

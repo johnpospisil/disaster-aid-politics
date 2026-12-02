@@ -154,6 +154,13 @@ One row per request (4,914), combining the request panel (P05), damage measures 
 
 **Raw comparisons, main sample, no controls (not findings):** approval is 80.8% for swing5 states vs. 84.8% for others; 86.7% when the governor is co-partisan vs. 81.9% when not; 85.3% in states won by the president's party vs. 82.5%; and 84.5% in presidential election years vs. 84.0%. P13 adds damage, hazard and state controls.
 
+### Exploratory profile (P12)
+The full profile is in [reports/eda/p12_profile.md](reports/eda/p12_profile.md), with tables in `reports/tables/p12_*.csv`. Notes for the models:
+- **Pending requests are not observed.** Neither OpenFEMA dataset lists requests still awaiting a decision, so the most recent months only include requests already decided. That understates decision times and may shift approval rates for 2025–26. P17 (timing) and P20 (2025–26) must treat this as right-censoring. One option is to estimate the number pending from the gaps in FEMA's request numbers.
+- **Collinearity:** `state_won_by_pres_party` and `sen_copartisan` correlate at 0.61, so don't put both in a model as headline variables. `swing` and `gov_copartisan` correlate at only −0.07, so both can be tested together.
+- **Hazard differences:** drought has 0 of 9 approved and "other" 10%, while tropical storms are approved 94% of the time. Hazard fixed effects are essential. NOAA damage for winter storms is very low (median 0.09× the threshold), consistent with P09.
+- **Skew:** damage and aid are heavily right-skewed (NOAA mean $384M vs. median $14.7M), so use log(1 + x).
+
 ### Panel validation (P06)
 **Counts vs. published figures.** [data/reference/fema_published_counts.csv](data/reference/fema_published_counts.csv) holds 31 published benchmarks, each with its source and tolerance, and `tests/test_counts.py` checks them all. They all pass:
 - **FEMA's own table, "Number of Declarations Per Calendar Year since 1998"** (fema.gov, last modified 2008-04-30; read from the UNT End-of-Term web archive): major disaster and emergency counts for calendar 1998–2007. **All 20 cells match exactly.**
