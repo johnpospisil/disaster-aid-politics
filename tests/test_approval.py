@@ -71,3 +71,14 @@ def test_predicted_curves_rise_with_damage_and_match_ame_sign():
         assert ((c.lo <= c.p) & (c.p <= c.hi)).all()
         gap = c[c.group == 1].p.to_numpy() - c[c.group == 0].p.to_numpy()
         assert (np.sign(gap) == sign).all()
+
+
+@needs
+def test_adjusted_by_admin():
+    w = ap.sample()
+    m, used, _ = ap.fit_logit(w, ["state", "hazard_group", "admin"])
+    a = ap.adjusted_by_admin(m, used, draws=200)
+    assert list(a.index) == ap.ADMINS
+    assert ((a.lo <= a.p) & (a.p <= a.hi)).all()
+    assert a.loc["Trump II", "p"] == pytest.approx(0.766, abs=0.003)
+    assert a.loc["Obama", "p"] == pytest.approx(0.864, abs=0.003)

@@ -472,9 +472,191 @@ def fig_aid_ppml() -> list:
     return theme.save(fig, "p15_aid_ppml")
 
 
+def fig_chart2_admin() -> list:
+    """Chart 2 (P17): approval rates (raw and damage-adjusted) and time to decision by administration."""
+    from dap.models import timing as tm
+    a = eda.by_admin(eda.load())
+    w = ap.sample()
+    m, used, _ = ap.fit_logit(w, ["state", "hazard_group", "admin"])
+    adj = ap.adjusted_by_admin(m, used)
+    e = tm.episodes()
+    km = tm.km_table(e, "admin", tm.ADMIN_ORDER)
+    cut, hz = e.attrs["cut"], e.attrs["horizon"]
+    order = [x for x in tm.ADMIN_ORDER if x in a.index]
+    theme.apply()
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(12, 5.8), sharey=True, gridspec_kw={"wspace": 0.08})
+    blue, ink = theme.SERIES[0], theme.TEXT
+    y = np.arange(len(order))[::-1].astype(float)
+    ypos = dict(zip(order, y, strict=True))
+    for adm in order:
+        r, yi = a.loc[adm], ypos[adm]
+        ax.hlines(yi + 0.14, r.ci_lo * 100, r.ci_hi * 100, color=theme.NEUTRAL, lw=2, alpha=0.6)
+        ax.plot(r.approval_rate * 100, yi + 0.14, "o", ms=7, color=theme.NEUTRAL, mec=theme.SURFACE, mew=1.5)
+        if adm in adj.index:
+            q = adj.loc[adm]
+            ax.hlines(yi - 0.14, q.lo * 100, q.hi * 100, color=blue, lw=2.5)
+            ax.plot(q.p * 100, yi - 0.14, "o", ms=8, color=blue, mec=theme.SURFACE, mew=1.5)
+            ax.text(q.hi * 100 + 1, yi - 0.14, f"{q.p:.0%}", va="center", fontsize=8.5, color=ink)
+        else:
+            ax.text(r.ci_hi * 100 + 1, yi + 0.14, f"{r.approval_rate:.0%}", va="center", fontsize=8.5,
+                    color=theme.TEXT_2)
+    yc, rc, qc = ypos["Clinton"], a.loc["Clinton"], adj.loc["Clinton"]
+    ax.text(rc.ci_lo * 100 - 1.5, yc + 0.14, "raw share approved (all years)", ha="right", va="center",
+            fontsize=8.5, color=theme.TEXT_2)
+    ax.text(qc.lo * 100 - 1.5, yc - 0.14, "damage-adjusted (1996–2026 requests)", ha="right", va="center",
+            fontsize=8.5, color=ink)
+    ax.set_yticks(y, [f"{x} ({eda.ADMIN_PARTY[x]})" for x in order])
+    ax.set_xlim(30, 102)
+    ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    ax.set_xlabel("Major-disaster requests approved (95% CI)")
+    ax.grid(axis="x", color=theme.GRID)
+    ax.grid(axis="y", visible=False)
+    ax.axhline(ypos["Clinton"] + 0.5, color=theme.GRID, lw=1)
+    theme.title(ax, "Adjusted approval held at 84–88% until 2025, then 77%; median waits grew from 7 to 50 days",
+                "Major-disaster requests, 50 states + DC, by administration")
+
+    for adm in order:
+        r, yi = km.loc[adm], ypos[adm]
+        hi = min(r.median_hi, 100)
+        ax2.hlines(yi, r.median_lo, hi, color=blue, lw=2.5)
+        ax2.plot(r.median_days, yi, "o", ms=8, color=blue, mec=theme.SURFACE, mew=1.5)
+        ax2.text(hi + 2, yi, f"{r.median_days:.0f} days", va="center", fontsize=8.5, color=ink)
+        ax2.text(97, yi, f"{r.decided_30d:.0%}", va="center", ha="right", fontsize=8.5, color=theme.TEXT_2)
+    ax2.text(97, y[0] + 0.62, "Decided in\n30 days", ha="right", va="bottom", fontsize=8, color=theme.TEXT_2)
+    ax2.set_xlim(0, 100)
+    ax2.set_xlabel("Median days from request to decision (Kaplan–Meier, 95% CI)")
+    ax2.grid(axis="x", color=theme.GRID)
+    ax2.grid(axis="y", visible=False)
+    ax2.axhline(ypos["Clinton"] + 0.5, color=theme.GRID, lw=1)
+    theme.source(fig, "Source: OpenFEMA Declarations Summaries v2 and Declaration Denials v1. Approval: administration "
+                      "on the decision date; adjusted = average predicted approval from the P13 logit (NOAA damage, "
+                      "deaths, counties, hazard, state)\nif every 1996–2026 request had been decided under that "
+                      "administration. Timing: requests made 1980 to "
+                      f"{cut - pd.Timedelta(days=hz):%b %Y} ({hz} days before the {cut:%-d %b %Y} data cut), "
+                      "attributed to the president in office while each request waited.\nRequests still pending are "
+                      "not in FEMA's data, so the most recent waits may be understated. Associations only.")
+    fig.subplots_adjust(bottom=0.2, left=0.11, right=0.98)
+    return theme.save(fig, "chart2_admin_comparison")
+
+
+def fig_timing_cif() -> list:
+    """P17: cumulative incidence of approval and denial by days since request, one panel per administration."""
+    from dap.models import timing as tm
+    e = tm.episodes()
+    cif = tm.cif_curves(e)
+    km = tm.km_table(e, "admin", tm.ADMIN_ORDER)
+    hz = e.attrs["horizon"]
+    theme.apply()
+    fig, axes = plt.subplots(3, 3, figsize=(11, 8.2), sharex=True, sharey=True,
+                             gridspec_kw={"hspace": 0.35, "wspace": 0.08})
+    blue, orange = theme.SERIES[0], theme.SERIES[1]
+    for ax, adm in zip(axes.flat, tm.ADMIN_ORDER, strict=True):
+        c = cif[cif.group == adm]
+        ax.plot(c.day, c.approved * 100, color=blue)
+        ax.plot(c.day, c.denied * 100, color=orange)
+        r = km.loc[adm]
+        ax.axvline(r.median_days, color=theme.TEXT_2, lw=1, ls=(0, (3, 3)))
+        ax.text(hz - 2, c.approved.iloc[-1] * 100 - 4, f"{c.approved.iloc[-1]:.0%}", ha="right", va="top",
+                fontsize=8, color=theme.TEXT)
+        ax.text(hz - 2, c.denied.iloc[-1] * 100 + 4, f"{c.denied.iloc[-1]:.0%}", ha="right", va="bottom",
+                fontsize=8, color=theme.TEXT)
+        ax.set_title(f"{adm} ({eda.ADMIN_PARTY[adm]}), n={int(r.requests)}", fontsize=10, loc="left", pad=14)
+        ax.text(0, 1.015, f"half decided by day {r.median_days:.0f} (dashed line)", transform=ax.transAxes,
+                fontsize=8, color=theme.TEXT_2, va="bottom")
+        ax.set_xlim(0, hz)
+        ax.set_ylim(0, 100)
+        ax.set_xticks([0, 30, 60, 90, 120, 150, 180])
+        ax.yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    from matplotlib.lines import Line2D
+    fig.legend([Line2D([], [], color=blue), Line2D([], [], color=orange)], ["Approved", "Denied"],
+               loc="upper right", ncol=2, bbox_to_anchor=(0.98, 0.955), fontsize=9)
+    fig.supxlabel("Days since the state's request", fontsize=10, color=theme.TEXT_2, y=0.065)
+    fig.supylabel("Share of requests decided", fontsize=10, color=theme.TEXT_2, x=0.02)
+    fig.suptitle("Decisions have arrived later under each recent administration",
+                 x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.995)
+    fig.text(0.06, 0.95, f"Cumulative share of major-disaster requests approved or denied within {hz} days "
+             "(Aalen–Johansen, approval and denial as competing outcomes)", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Source: OpenFEMA. 50 states + DC, requests 1980 to "
+                      f"{e.attrs['cut'] - pd.Timedelta(days=hz):%b %Y}; a request's waiting time is attributed to the "
+                      "president in office while it waited. No damage controls.\nRequests still pending at the data "
+                      "cut are not in FEMA's data. Carter covers requests from 1980 only.")
+    fig.subplots_adjust(top=0.89, bottom=0.12)
+    return theme.save(fig, "p17_timing_cif")
+
+
+def fig_timing_hr() -> list:
+    """P17: hazard ratios of political variables for time to any decision, pooled and by administration."""
+    from dap.models import timing as tm
+    res = tm.run()
+    by = res["cox_by_admin"]
+    by = by[by.outcome == "decision"]
+    vars_ = tm.POLITICAL
+    pooled_rows = [("Pooled Cox", res["cox_pooled"][res["cox_pooled"].outcome == "decision"]),
+                   ("…without 2020 requests", res["cox_no2020"])]
+    rows = [r[0] for r in pooled_rows] + ap.ADMINS
+    lo_x, hi_x = 0.25, 4
+    theme.apply()
+    fig, axes = plt.subplots(1, len(vars_), figsize=(13, 5.6), sharey=True, gridspec_kw={"wspace": 0.12})
+    y = np.arange(len(rows))[::-1].astype(float)
+    y[len(pooled_rows):] -= 0.5
+    for ax, v in zip(axes, vars_, strict=True):
+        for yi, r in zip(y, rows, strict=True):
+            if r in ap.ADMINS:
+                t = by[(by.admin == r) & (by.index == v)]
+                if t.empty:
+                    ax.text(1, yi, "too few", ha="center", va="center", fontsize=8, color=theme.TEXT_2)
+                    continue
+                t, col = t.iloc[0], theme.SERIES[0]
+            else:
+                t, col = next(x[1] for x in pooled_rows if x[0] == r).loc[v], theme.TEXT
+            ax.hlines(yi, max(t.hr_lo, lo_x), min(t.hr_hi, hi_x), color=col, lw=2, alpha=0.5)
+            for edge, cond, mk in ((lo_x, t.hr_lo < lo_x, "<"), (hi_x, t.hr_hi > hi_x, ">")):
+                if cond:
+                    ax.plot(edge, yi, mk, color=col, ms=5, alpha=0.7, clip_on=False)
+            ax.plot(t.hr, yi, "o", ms=6.5, color=col, mec=theme.SURFACE, mew=1.5)
+        ax.set_xscale("log")
+        ax.set_xlim(lo_x, hi_x)
+        ax.set_xticks([0.5, 1, 2], ["0.5×\nslower", "1", "2×\nsooner"])
+        ax.minorticks_off()
+        ax.axvline(1, color=theme.TEXT_2, lw=1)
+        ax.axhline(y[len(pooled_rows) - 1] - 0.75, color=theme.GRID, lw=1)
+        ax.grid(axis="x", color=theme.GRID)
+        ax.grid(axis="y", visible=False)
+        ax.set_title(tm.LABELS[v].replace(" (margin < 5 pts)", "\n(margin < 5 pts)").replace(
+            "Governor in president's party", "Governor in\npresident's party").replace(
+            "State voted for president's party", "State voted for\npresident's party").replace(
+            "Senator on a FEMA committee", "Senator on a\nFEMA committee").replace(
+            "Requested in a presidential election year", "Requested in a\npresidential election year"),
+            fontsize=10, loc="center", pad=6)
+    n = by.groupby("admin").n.first()
+    pa = res["cox_pooled"].attrs
+    axes[0].set_yticks(y, [f"Pooled Cox (n={pa['n_requests']:,})",
+                           f"…without 2020 (n={int(res['cox_no2020'].n.iloc[0]):,})"]
+                       + [f"{a} (n={n[a]})" for a in ap.ADMINS])
+    fig.supxlabel("Hazard ratio for reaching a decision (95% CI, clustered by state; log scale)",
+                  fontsize=10, color=theme.TEXT_2, y=0.1)
+    fig.suptitle("No political variable consistently speeds up or slows down decisions",
+                 x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.99)
+    fig.text(0.06, 0.875, f"Cox models of days to any decision, major-disaster requests 1996–2026 "
+             f"(censored at {tm.HORIZON} days).\nControls: NOAA damage ÷ threshold, $0 flag, deaths, counties; "
+             "hazard strata; region (and pooled: administration) indicators", fontsize=9.5, color=theme.TEXT_2)
+    b = by[by.index.isin(vars_)]
+    sig = b[b.p < 0.05]
+    surv = b[b.p_holm < 0.05]
+    theme.source(fig, f"{len(sig)} of {len(b)} administration estimates have p < 0.05 (~{0.05 * len(b):.1f} expected "
+                      f"by chance); {len(surv)} survive{'s' if len(surv) == 1 else ''} Holm correction"
+                      + (" (" + "; ".join(f"{r.admin}, {r.label.lower()}" for r in surv.itertuples()) + ")"
+                         if len(surv) else "")
+                      + ". Signs differ across administrations.\n“Too few”: fewer than 10 requests in one group. "
+                      "Trump II covers requests to Apr 2026; pending requests are not in FEMA's data. "
+                      "Associations, not causal effects.")
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.77, bottom=0.22)
+    return theme.save(fig, "p17_timing_hr")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
        fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
-       fig_hero_approval_curves, fig_aid_ppml]
+       fig_hero_approval_curves, fig_aid_ppml, fig_chart2_admin, fig_timing_cif, fig_timing_hr]
 
 if __name__ == "__main__":
     for f in ALL:

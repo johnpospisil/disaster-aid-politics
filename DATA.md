@@ -162,6 +162,12 @@ The full profile is in [reports/eda/p12_profile.md](reports/eda/p12_profile.md),
 - **Hazard differences:** drought has 0 of 9 approved and "other" 10%, while tropical storms are approved 94% of the time. Hazard fixed effects are essential. NOAA damage for winter storms is very low (median 0.09× the threshold), consistent with P09.
 - **Skew:** damage and aid are heavily right-skewed (NOAA mean $384M vs. median $14.7M), so use log(1 + x).
 
+### Decision timing (P17): `src/dap/models/timing.py`
+
+- **Data cut:** the earlier of the last decision date in Declarations Summaries and in Declaration Denials (7 Oct 2026 at this refresh; denials are published with a lag). Decisions after the cut count as not yet made.
+- **Horizon:** only requests made at least 180 days before the cut are used, and waits are censored at 180 days. This handles the unobserved pending requests (see P12 above) except for requests made before the cutoff that are still pending, which are missing entirely. Among decided requests, the share that waited over 180 days is under 1% for most administrations, 2.5% for Biden and 4.3% for Trump II. The gaps in FEMA request numbers were not used to estimate the number pending.
+- **Administration for timing:** the president in office while the request waits. Requests that straddle an inauguration (15 requests) are split into two episodes, with the second left-truncated at the inauguration. This differs from the approval models, which use the president on the decision date.
+
 ### Panel validation (P06)
 **Counts vs. published figures.** [data/reference/fema_published_counts.csv](data/reference/fema_published_counts.csv) holds 31 published benchmarks, each with its source and tolerance, and `tests/test_counts.py` checks them all. They all pass:
 - **FEMA's own table, "Number of Declarations Per Calendar Year since 1998"** (fema.gov, last modified 2008-04-30; read from the UNT End-of-Term web archive): major disaster and emergency counts for calendar 1998–2007. **All 20 cells match exactly.**

@@ -1,0 +1,142 @@
+DATA CUT 2026-10-07; horizon 180 days; requests made by 2026-04-10
+
+TIME TO DECISION BY ADMINISTRATION (KM; attributed to the president while the request waits):
+          requests  episodes  decisions  median_days  median_lo  median_hi  p75_days  decided_30d  decided_90d  decided_180d  approved_90d  denied_90d  approved_180d  denied_180d
+admin                                                                                                                                                                             
+Carter          46        46         44          5.0        2.0        9.0      16.0        0.789        0.977         0.977         0.478       0.498          0.478        0.498
+Reagan         253       255        253          8.0        7.0        9.0      18.0        0.862        0.972         0.997         0.640       0.332          0.651        0.346
+Bush 41        177       178        178          7.0        6.0        8.0      13.0        0.917        0.989         1.000         0.783       0.206          0.783        0.217
+Clinton        462       462        457          7.0        5.0        8.0      20.0        0.848        0.967         0.991         0.785       0.182          0.789        0.202
+Bush 43        522       523        520         11.0        9.0       12.0      22.0        0.838        0.960         0.998         0.823       0.136          0.823        0.175
+Obama          535       537        534         12.0       11.0       13.0      19.0        0.860        0.983         0.999         0.852       0.131          0.854        0.145
+Trump I        285       287        283         16.0       13.0       19.0      32.0        0.722        0.931         0.995         0.854       0.076          0.885        0.110
+Biden          282       285        274         20.0       19.0       21.0      33.0        0.721        0.946         0.979         0.819       0.126          0.845        0.133
+Trump II        70        74         70         50.0       40.0       67.0      87.0        0.251        0.769         0.949         0.645       0.123          0.673        0.276
+
+SENSITIVITY: 365-day horizon (requests made a year before the cut):
+          requests  median_days  median_lo  median_hi  decided_90d  decided_180d
+admin                                                                           
+Carter          46          5.0        2.0        9.0        0.977         0.977
+Reagan         253          8.0        7.0        9.0        0.972         0.997
+Bush 41        177          7.0        6.0        8.0        0.989         1.000
+Clinton        462          7.0        5.0        8.0        0.967         0.991
+Bush 43        522         11.0        9.0       12.0        0.960         0.998
+Obama          535         12.0       11.0       13.0        0.983         0.999
+Trump I        285         16.0       13.0       19.0        0.931         0.995
+Biden          282         20.0       19.0       21.0        0.946         0.979
+Trump II        45         47.0       34.0       52.0        0.814         0.945
+
+SHARE OF DECIDED REQUESTS THAT WAITED > 180 DAYS (request-date administration):
+          requests  over_horizon
+admin                           
+Carter          46         0.000
+Reagan         253         0.004
+Bush 41        177         0.000
+Clinton        462         0.009
+Bush 43        522         0.004
+Obama          535         0.000
+Trump I        285         0.007
+Biden          282         0.025
+Trump II        70         0.043
+
+BY ALIGNMENT (1996–2026 main sample, no controls):
+              var  group  requests  median_days  median_lo  median_hi  decided_30d  decided_90d  approved_180d  denied_180d
+0  gov_copartisan    0.0      1016         12.0       11.0       13.0        0.799        0.949          0.827        0.164
+1  gov_copartisan    1.0       901         13.0       12.0       14.0        0.792        0.963          0.869        0.125
+2           swing    0.0      1610         13.0       12.0       14.0        0.792        0.955          0.853        0.139
+3           swing    1.0       307         10.0        7.0       12.0        0.814        0.961          0.811        0.179
+
+COX, POOLED (admin + region indicators, hazard strata, state clusters), 1917 requests / 1928 episodes, requested (1996, 2026); HR > 1 = sooner:
+  Any decision (events=1902):
+                                                             label     hr  hr_lo  hr_hi      p
+swing                                 Swing state (margin < 5 pts)  0.907  0.786  1.046  0.180
+gov_copartisan                       Governor in president's party  0.987  0.880  1.107  0.821
+state_won_by_pres_party          State voted for president's party  1.057  0.939  1.189  0.363
+sen_on_fema_committee                  Senator on a FEMA committee  1.020  0.878  1.185  0.795
+pres_election_year       Requested in a presidential election year  0.868  0.792  0.950  0.002
+log_dmg_ratio              log(1 + NOAA damage/capita ÷ threshold)  1.273  1.211  1.339  0.000
+noaa_zero                                         NOAA damage = $0  1.336  1.137  1.568  0.000
+log_deaths                                         log(1 + deaths)  1.388  1.294  1.489  0.000
+log_counties                                 log(1 + counties hit)  1.012  0.965  1.062  0.615
+  Approval (events=1623):
+                                                             label     hr  hr_lo  hr_hi      p
+swing                                 Swing state (margin < 5 pts)  0.888  0.745  1.059  0.186
+gov_copartisan                       Governor in president's party  1.003  0.882  1.140  0.968
+state_won_by_pres_party          State voted for president's party  1.060  0.928  1.211  0.393
+sen_on_fema_committee                  Senator on a FEMA committee  1.006  0.864  1.171  0.940
+pres_election_year       Requested in a presidential election year  0.876  0.800  0.960  0.004
+log_dmg_ratio              log(1 + NOAA damage/capita ÷ threshold)  1.314  1.251  1.380  0.000
+noaa_zero                                         NOAA damage = $0  1.392  1.157  1.675  0.000
+log_deaths                                         log(1 + deaths)  1.406  1.304  1.516  0.000
+log_counties                                 log(1 + counties hit)  1.006  0.956  1.060  0.811
+  Denial (events=279):
+                                                             label     hr  hr_lo  hr_hi      p
+swing                                 Swing state (margin < 5 pts)  1.000  0.632  1.582  0.999
+gov_copartisan                       Governor in president's party  0.886  0.654  1.201  0.437
+state_won_by_pres_party          State voted for president's party  1.107  0.859  1.427  0.432
+sen_on_fema_committee                  Senator on a FEMA committee  1.046  0.768  1.424  0.777
+pres_election_year       Requested in a presidential election year  0.847  0.607  1.181  0.328
+log_dmg_ratio              log(1 + NOAA damage/capita ÷ threshold)  0.856  0.723  1.014  0.071
+noaa_zero                                         NOAA damage = $0  1.015  0.714  1.444  0.933
+log_deaths                                         log(1 + deaths)  1.106  0.923  1.324  0.275
+log_counties                                 log(1 + counties hit)  1.136  1.014  1.272  0.028
+
+SENSITIVITY: any decision, without requests made in 2020:
+                                                             label     hr  hr_lo  hr_hi      p
+swing                                 Swing state (margin < 5 pts)  0.893  0.768  1.039  0.144
+gov_copartisan                       Governor in president's party  1.000  0.889  1.126  0.995
+state_won_by_pres_party          State voted for president's party  1.034  0.913  1.171  0.595
+sen_on_fema_committee                  Senator on a FEMA committee  0.992  0.865  1.137  0.907
+pres_election_year       Requested in a presidential election year  0.913  0.825  1.012  0.082
+log_dmg_ratio              log(1 + NOAA damage/capita ÷ threshold)  1.290  1.226  1.357  0.000
+noaa_zero                                         NOAA damage = $0  1.336  1.130  1.580  0.001
+log_deaths                                         log(1 + deaths)  1.371  1.277  1.472  0.000
+log_counties                                 log(1 + counties hit)  1.010  0.959  1.064  0.705
+
+PROPORTIONAL-HAZARDS CHECK (any decision, Schoenfeld rank test):
+                         test_statistic      p   outcome
+swing                             0.133  0.716  decision
+gov_copartisan                    0.780  0.377  decision
+state_won_by_pres_party           1.977  0.160  decision
+sen_on_fema_committee             8.397  0.004  decision
+pres_election_year                3.371  0.066  decision
+log_dmg_ratio                     1.552  0.213  decision
+noaa_zero                         4.285  0.038  decision
+log_deaths                       26.058  0.000  decision
+log_counties                      1.184  0.277  decision
+
+BY ADMINISTRATION — Any decision hazard ratios (region indicators, hazard strata):
+admin                    Clinton  Bush 43  Obama  Trump I  Biden  Trump II
+index                                                                     
+gov_copartisan              0.99     0.99   1.00     1.22   0.78      1.59
+pres_election_year          0.75     1.03   1.16     0.54   1.00       NaN
+sen_on_fema_committee       0.95     0.79   1.07     1.32   0.72      0.95
+state_won_by_pres_party     1.05     1.14   0.95     1.07   1.84      1.37
+swing                       0.80     1.34   0.56     0.92   0.51       NaN
+events: {'Clinton': 310, 'Bush 43': 504, 'Obama': 521, 'Trump I': 227, 'Biden': 271, 'Trump II': 69}
+tests: 28; p<0.05: 7 (~1.4 by chance)
+                           admin                                      label     hr      p  p_holm   q_bh
+pres_election_year       Clinton  Requested in a presidential election year  0.748  0.027   0.629  0.128
+swing                    Bush 43               Swing state (margin < 5 pts)  1.343  0.012   0.293  0.068
+sen_on_fema_committee    Bush 43                Senator on a FEMA committee  0.786  0.035   0.778  0.141
+swing                      Obama               Swing state (margin < 5 pts)  0.563  0.003   0.071  0.037
+pres_election_year       Trump I  Requested in a presidential election year  0.536  0.001   0.028  0.028
+swing                      Biden               Swing state (margin < 5 pts)  0.505  0.006   0.156  0.044
+state_won_by_pres_party    Biden          State voted for president's party  1.842  0.005   0.136  0.044
+
+BY ADMINISTRATION — Approval hazard ratios (region indicators, hazard strata):
+admin                    Clinton  Bush 43  Obama  Trump I  Biden  Trump II
+index                                                                     
+gov_copartisan              0.98     0.87   1.11     1.23   0.84      0.94
+pres_election_year          0.79     1.04   1.05     0.50   1.00       NaN
+sen_on_fema_committee       0.90     0.80   1.00     1.49   0.73      0.75
+state_won_by_pres_party     1.10     1.25   1.00     0.80   1.77      2.47
+swing                       0.84     1.36   0.43     0.97   0.49       NaN
+events: {'Clinton': 264, 'Bush 43': 423, 'Obama': 451, 'Trump I': 200, 'Biden': 236, 'Trump II': 49}
+tests: 28; p<0.05: 5 (~1.4 by chance)
+                           admin                                      label     hr      p  p_holm   q_bh
+swing                    Bush 43               Swing state (margin < 5 pts)  1.359  0.017   0.396  0.092
+swing                      Obama               Swing state (margin < 5 pts)  0.431  0.000   0.003  0.003
+pres_election_year       Trump I  Requested in a presidential election year  0.500  0.001   0.030  0.016
+swing                      Biden               Swing state (margin < 5 pts)  0.487  0.013   0.322  0.090
+state_won_by_pres_party    Biden          State voted for president's party  1.775  0.010   0.259  0.090

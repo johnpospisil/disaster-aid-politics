@@ -176,6 +176,27 @@ def predicted_curves(m, used: pd.DataFrame, var: str, ratios: np.ndarray, draws:
     return pd.DataFrame(rows)
 
 
+def adjusted_by_admin(m, used: pd.DataFrame, draws: int = 1000, seed: int = 28) -> pd.DataFrame:
+    """Damage-adjusted approval rate per administration: the average predicted probability if every request in
+    the pooled estimation sample had been decided under that administration (all other covariates and fixed
+    effects at observed values). 95% intervals from parameter draws (clustered covariance)."""
+    from patsy import build_design_matrices, dmatrix
+
+    rng = np.random.default_rng(seed)
+    beta = rng.multivariate_normal(m.params.to_numpy(), m.cov_params().to_numpy(), size=draws).T
+    beta = np.column_stack([m.params.to_numpy(), beta])
+    di = dmatrix(m.model.formula.split("~", 1)[1], used).design_info
+    if list(di.column_names) != list(m.params.index):
+        raise ValueError("design matrix does not match the fitted model")
+    rows = []
+    for a in ADMINS:
+        (X,) = build_design_matrices([di], used.assign(admin=a))
+        avg = (1 / (1 + np.exp(-(np.asarray(X) @ beta)))).mean(axis=0)
+        rows.append({"admin": a, "p": avg[0], "lo": np.quantile(avg[1:], 0.025), "hi": np.quantile(avg[1:], 0.975),
+                     "observed": used.loc[used.admin == a, "approved"].mean(), "n": int((used.admin == a).sum())})
+    return pd.DataFrame(rows).set_index("admin")
+
+
 def observed_bins(used: pd.DataFrame, var: str, edges: np.ndarray) -> pd.DataFrame:
     """Raw approval rate by damage-ratio bin and group (context points for the hero chart)."""
     x = used.assign(bin=pd.cut(used.noaa_ratio_to_threshold, edges, include_lowest=True))
