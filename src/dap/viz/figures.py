@@ -11,6 +11,7 @@ from dap.build import damage as dm
 from dap.build import requests as rq
 from dap.ingest import noaa_storms as ns
 from dap.ingest import thresholds as th
+from dap.models import approval as ap
 from dap.viz import theme
 
 
@@ -294,8 +295,56 @@ def fig_admin_comparison() -> list:
     return theme.save(fig, "chart2_admin_comparison_draft")
 
 
+def fig_approval_ame() -> list:
+    """P13: average marginal effects of political variables on approval, pooled and by administration."""
+    res = ap.run()
+    pooled, by = res["pooled"], res["by_admin"]
+    vars_ = ap.POLITICAL
+    rows = ["Pooled"] + ap.ADMINS
+    theme.apply()
+    fig, axes = plt.subplots(1, len(vars_), figsize=(13, 5.2), sharey=True, gridspec_kw={"wspace": 0.12})
+    blue = theme.SERIES[0]
+    y = np.arange(len(rows))[::-1]
+    for ax, v in zip(axes, vars_, strict=True):
+        for yi, r in zip(y, rows, strict=True):
+            t = pooled.loc[v] if r == "Pooled" else by[(by.admin == r) & (by.index == v)]
+            if r != "Pooled":
+                if t.empty:
+                    ax.text(0, yi, "n/a", ha="center", va="center", fontsize=8, color=theme.TEXT_2)
+                    continue
+                t = t.iloc[0]
+            col = theme.TEXT if r == "Pooled" else blue
+            ax.hlines(yi, t.ci_lo_pp, t.ci_hi_pp, color=col, lw=2, alpha=0.5)
+            ax.plot(t.ame_pp, yi, "o", ms=7 if r == "Pooled" else 6, color=col, mec=theme.SURFACE, mew=1.5)
+        ax.axvline(0, color=theme.TEXT_2, lw=1)
+        ax.axhline(y[0] - 0.5, color=theme.GRID, lw=1)
+        ax.set_xlim(-60, 60)
+        ax.set_xticks([-40, -20, 0, 20, 40])
+        ax.grid(axis="x", color=theme.GRID)
+        ax.grid(axis="y", visible=False)
+        ax.set_title(ap.LABELS[v].replace(" (margin < 5 pts)", "\n(margin < 5 pts)").replace(
+            "Governor in president's party", "Governor in\npresident's party").replace(
+            "State voted for president's party", "State voted for\npresident's party").replace(
+            "Senator on a FEMA committee", "Senator on a\nFEMA committee").replace(
+            "Presidential election year", "Presidential\nelection year"), fontsize=10, loc="center", pad=6)
+    n = by.groupby("admin").n.first()
+    axes[0].set_yticks(y, [f"Pooled (n={pooled.attrs['n']:,})"] + [f"{a} (n={n[a]})" for a in ap.ADMINS])
+    fig.supxlabel("Change in probability of approval, percentage points (95% CI, clustered by state)",
+                  fontsize=10, color=theme.TEXT_2, y=0.1)
+    fig.suptitle("With damage held constant, only a governor in the president's party shows a (small, borderline) link to approval",
+                 x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.99)
+    fig.text(0.06, 0.915, "Average marginal effects from logit models of major-disaster approval, 1996–2026. Pooled: "
+             "state, hazard and administration fixed effects; by administration: FEMA-region and hazard fixed effects",
+             fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Controls: NOAA damage per capita relative to FEMA's indicator, $0-damage flag, deaths, counties hit. "
+                      "4 of 29 administration-level estimates have p < 0.05 (1.5 expected by chance); none survive "
+                      "Holm or Benjamini–Hochberg correction. Associations, not causal effects.")
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.78, bottom=0.2)
+    return theme.save(fig, "p13_approval_ame")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
-       fig_declarations_election_years, fig_admin_comparison]
+       fig_declarations_election_years, fig_admin_comparison, fig_approval_ame]
 
 if __name__ == "__main__":
     for f in ALL:
