@@ -1,0 +1,59 @@
+SAMPLE: 1743 requests with NOAA damage > 0 (211 with $0 dropped), 1996–2026
+MAIN RD (log ratio, cutoff 1×): jump +11.5 pp (SE 5.5, p=0.038); robust bias-corrected +12.3 pp, 95% CI -0.2 to +24.7, p=0.053; h=1.93 log units (0.15× to 6.9×), n=330+617; raw approval within h: 76.1% below, 87.0% above
+DENSITY (rddensity): t=0.53, p=0.598
+
+PLACEBO CUTOFFS (own side of the true cutoff only):
+ cutoff_ratio   coef    se     p  coef_bc  p_robust  rb_lo  rb_hi     h  n_left  n_right
+         0.25  0.129 0.175 0.462    0.133     0.532 -0.285  0.551 0.473      44       72
+         0.50 -0.049 0.123 0.691   -0.124     0.456 -0.451  0.203 0.551      94      127
+         2.00  0.081 0.111 0.467    0.115     0.405 -0.156  0.387 0.423     145      151
+         4.00 -0.063 0.091 0.489   -0.051     0.639 -0.266  0.163 0.397     132      112
+
+COVARIATE BALANCE AT THE CUTOFF:
+                                                     label   coef     se      p  coef_bc  p_robust  rb_lo  rb_hi      h  n_left  n_right
+var                                                                                                                                     
+log_deaths                                 log(1 + deaths) -0.104  0.143  0.469   -0.077     0.626 -0.387  0.233  1.914     330      616
+log_counties                         log(1 + counties hit) -0.273  0.227  0.228   -0.278     0.248 -0.750  0.194  2.347     367      738
+swing                         Swing state (margin < 5 pts) -0.027  0.068  0.693   -0.024     0.749 -0.172  0.124  1.866     326      606
+gov_copartisan               Governor in president's party  0.086  0.073  0.235    0.085     0.298 -0.075  0.244  2.264     360      715
+state_won_by_pres_party  State voted for president's party  0.068  0.079  0.389    0.093     0.306 -0.085  0.270  1.622     300      531
+sen_on_fema_committee          Senator on a FEMA committee -0.054  0.068  0.428   -0.061     0.400 -0.202  0.081  2.489     374      773
+pres_election_year              Presidential election year -0.155  0.081  0.056   -0.187     0.043 -0.367 -0.006  1.315     268      445
+
+SENSITIVITY:
+                                 coef     se      p  coef_bc  p_robust  rb_lo  rb_hi      h  n_left  n_right
+spec                                                                                                        
+main (MSE-optimal h)            0.115  0.055  0.038    0.123     0.053 -0.002  0.247  1.925     330      617
+half bandwidth                  0.127  0.083  0.125    0.159     0.248 -0.111  0.428  0.963     215      327
+double bandwidth                0.093  0.045  0.039    0.123     0.040  0.005  0.240  3.850     474     1019
+quadratic (p = 2)               0.126  0.062  0.043    0.135     0.053 -0.002  0.271  3.387     451      954
+uniform kernel                  0.126  0.056  0.024    0.138     0.031  0.013  0.263  1.547     294      512
+donut (drop |log ratio| < 0.1)  0.096  0.068  0.156    0.104     0.190 -0.052  0.260  1.820     295      568
+
+JUMP BY POLITICAL GROUP (pooled bandwidth):
+                                                     label  jump_0   se_0  n_0  jump_1   se_1  n_1   diff  diff_p
+var                                                                                                              
+swing                         Swing state (margin < 5 pts)   0.121  0.059  796   0.075  0.166  151 -0.046   0.795
+gov_copartisan               Governor in president's party   0.068  0.080  509   0.178  0.084  438  0.110   0.344
+state_won_by_pres_party  State voted for president's party  -0.021  0.097  380   0.217  0.076  567  0.238   0.054
+sen_on_fema_committee          Senator on a FEMA committee   0.142  0.154  163   0.107  0.060  784 -0.035   0.834
+pres_election_year              Presidential election year   0.083  0.073  688   0.192  0.092  259  0.109   0.352
+
+POLITICAL GAP NEAR THE THRESHOLD (local LPM within h, pp):
+                                                     label  gap_below_pp  p_below  gap_above_pp  p_above  diff_pp  p_diff    n
+var                                                                                                                           
+swing                         Swing state (margin < 5 pts)        -0.545    0.940        -5.983    0.192   -5.438   0.525  947
+gov_copartisan               Governor in president's party        -1.109    0.842         0.146    0.966    1.255   0.827  947
+state_won_by_pres_party  State voted for president's party        -4.997    0.373         3.118    0.395    8.115   0.237  947
+sen_on_fema_committee          Senator on a FEMA committee        -4.155    0.545        -4.098    0.373    0.056   0.994  947
+pres_election_year              Presidential election year        -2.806    0.653         2.281    0.523    5.086   0.508  947
+
+JUMP BY ADMINISTRATION (pooled bandwidth):
+          n_sample   coef     se      p  p_holm  p_robust  n_left  n_right
+admin                                                                     
+Clinton        277 -0.056  0.173  0.746   1.000     0.230      40       99
+Bush 43        472  0.136  0.125  0.277   1.000     0.868      80      179
+Obama          460  0.087  0.096  0.365   1.000     0.290      90      171
+Trump I        207  0.125  0.176  0.477   1.000     0.081      44       67
+Biden          245  0.380  0.122  0.002   0.011     0.013      54       80
+Trump II        82  0.106  0.227  0.640   1.000     0.834      22       21

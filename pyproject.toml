@@ -18,6 +18,7 @@ dependencies = [
     "xlrd>=2.0.2",
     "pyyaml>=6.0.4",
     "tabulate>=0.10.0",
+    "rddensity>=3.0",
 ]
 
 [dependency-groups]

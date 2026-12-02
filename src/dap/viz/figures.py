@@ -654,9 +654,132 @@ def fig_timing_hr() -> list:
     return theme.save(fig, "p17_timing_hr")
 
 
+def fig_rd_chart5() -> list:
+    """Chart 5 (P18): approval around FEMA's per-capita indicator (proxy RD on NOAA damage)."""
+    from dap.models import threshold_rd as rdm
+    w = rdm.sample()
+    main = rdm.rd(w)
+    dn = rdm.density_test(w)
+    h = main["h"]
+    b = rdm.bins(w, width=0.5, lim=6)
+    theme.apply()
+    fig, (ax, axh) = plt.subplots(2, 1, figsize=(10, 7.2), sharex=True,
+                                  gridspec_kw={"height_ratios": [3, 1], "hspace": 0.08})
+    blue = theme.SERIES[0]
+    for side, grid in (("left", np.linspace(-h, -1e-6, 60)), ("right", np.linspace(0, h, 60))):
+        c = rdm.fit_curve(w, h, side, grid)
+        ax.fill_between(c.r, c.lo * 100, c.hi * 100, color=blue, alpha=0.15, lw=0)
+        ax.plot(c.r, c.fit * 100, color=blue, lw=2.5)
+    inside = b.mid.abs() <= h
+    ax.plot(b.r[inside], b.rate[inside] * 100, "o", ms=7, color=theme.TEXT, mec=theme.SURFACE, mew=1.5)
+    ax.plot(b.r[~inside], b.rate[~inside] * 100, "o", ms=6, color=theme.NEUTRAL, mec=theme.SURFACE, mew=1.5)
+    ax.axvline(0, color=theme.TEXT_2, lw=1, ls=(0, (4, 3)))
+    for a_ in (ax, axh):
+        a_.axvspan(-h, h, color=theme.GRID, alpha=0.35, lw=0, zorder=0)
+    ax.text(0.08, 52, "FEMA statewide\nper-capita indicator (1×)", fontsize=8.5, color=theme.TEXT_2, va="bottom")
+    left = rdm.fit_curve(w, h, "left", np.array([-1e-6])).fit.iloc[0] * 100
+    right = rdm.fit_curve(w, h, "right", np.array([0.0])).fit.iloc[0] * 100
+    ax.annotate("", xy=(0.02, right), xytext=(0.02, left),
+                arrowprops={"arrowstyle": "->", "color": theme.TEXT, "lw": 1.2})
+    ax.text(-0.12, 61, f"jump {main['coef'] * 100:+.1f} pts\nrobust 95% CI\n"
+            f"{main['rb_lo'] * 100:+.1f} to {main['rb_hi'] * 100:+.1f}", ha="right", va="center", fontsize=9,
+            color=theme.TEXT)
+    ax.text(-h + 0.08, 51, f"shaded: bandwidth\nused for the fit\n({np.exp(-h):.2f}× to {np.exp(h):.1f}×)",
+            fontsize=8, color=theme.TEXT_2, va="bottom")
+    ax.set_ylim(50, 105)
+    ax.set_yticks([50, 60, 70, 80, 90, 100])
+    ax.yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    ax.set_ylabel("Requests approved")
+    theme.title(ax, "Approval appears to step up where NOAA damage crosses FEMA's per-capita indicator",
+                "Major-disaster requests 1996–2026 by NOAA damage per capita ÷ FEMA's statewide indicator; "
+                "dots = binned approval rates")
+    axh.bar(b.mid, b.n, width=0.46, color=theme.NEUTRAL, alpha=0.7)
+    axh.axvline(0, color=theme.TEXT_2, lw=1, ls=(0, (4, 3)))
+    axh.text(-5.8, b.n.max() * 0.95, f"No bunching at the line\n(density test p = {dn['p']:.2f})", fontsize=8.5,
+             color=theme.TEXT_2, va="top")
+    axh.set_ylabel("Requests")
+    ticks = [0.01, 0.1, 1, 10, 100]
+    axh.set_xticks(np.log(ticks), ["0.01×", "0.1×", "1×", "10×", "100×"])
+    axh.set_xlim(-6, 6)
+    axh.set_xlabel("NOAA damage per capita ÷ FEMA statewide indicator (log scale)")
+    theme.source(fig, "Source: OpenFEMA, NOAA Storm Events, Census, Federal Register. rdrobust local-linear RD, "
+                      "triangular kernel, MSE-optimal bandwidth, SEs clustered by state; "
+                      f"n = {len(w):,}\n(requests with NOAA $0 excluded). FEMA applies the indicator to its own "
+                      "damage assessment, not NOAA's, so NOAA is a noisy proxy for the line FEMA uses.\n"
+                      "The jump is not robust to halving the bandwidth or dropping requests nearest the line. "
+                      "Associations only.")
+    fig.subplots_adjust(bottom=0.16)
+    return theme.save(fig, "chart5_threshold_rd")
+
+
+def fig_rd_checks() -> list:
+    """P18: RD robustness: sensitivity and placebo cutoffs, covariate balance, political gaps, by administration."""
+    from dap.models import threshold_rd as rdm
+    res = rdm.run()
+    theme.apply()
+    fig, axes = plt.subplots(2, 2, figsize=(12.5, 8.6), gridspec_kw={"hspace": 0.55, "wspace": 0.62})
+    blue, ink = theme.SERIES[0], theme.TEXT
+
+    def dots(ax, labels, est, lo, hi, colors, xlabel, ref=0):
+        y = np.arange(len(labels))[::-1]
+        for yi, e, a_, b_, c in zip(y, est, lo, hi, colors, strict=True):
+            ax.hlines(yi, a_, b_, color=c, lw=2, alpha=0.55)
+            ax.plot(e, yi, "o", ms=7, color=c, mec=theme.SURFACE, mew=1.5)
+        ax.axvline(ref, color=theme.TEXT_2, lw=1)
+        ax.set_yticks(y, labels)
+        ax.set_xlabel(xlabel)
+        ax.grid(axis="x", color=theme.GRID)
+        ax.grid(axis="y", visible=False)
+
+    s, pl = res["sensitivity"], res["placebo"]
+    labs = list(s.index) + [f"placebo cutoff {r:g}×" for r in pl.cutoff_ratio]
+    est = list(s.coef * 100) + list(pl.coef * 100)
+    lo = list(s.rb_lo * 100) + list(pl.rb_lo * 100)
+    hi = list(s.rb_hi * 100) + list(pl.rb_hi * 100)
+    cols = [ink] + [blue] * (len(s) - 1) + [theme.NEUTRAL] * len(pl)
+    dots(axes[0, 0], labs, est, lo, hi, cols, "Jump in approval, pts (robust 95% CI)")
+    theme.title(axes[0, 0], "The jump is positive in every specification", "but its interval spans 0 in several")
+
+    bal = res["balance"]
+    z = bal.coef / bal.se
+    dots(axes[0, 1], [str(x) for x in bal.label], z, z - 1.96, z + 1.96, [blue] * len(bal),
+         "Jump in the covariate ÷ its SE (z; ±1.96 band)")
+    axes[0, 1].axvspan(-1.96, 1.96, color=theme.GRID, alpha=0.4, lw=0, zorder=0)
+    theme.title(axes[0, 1], "Requests just either side look alike", "1 of 7 covariates has p ≈ 0.05 (election year)")
+
+    lp = res["local_lpm"]
+    ax = axes[1, 0]
+    y = np.arange(len(lp))[::-1].astype(float)
+    for off, col, gap, se, lab in ((0.15, theme.NEUTRAL, "gap_below_pp", "se_below_pp", "just below 1×"),
+                                   (-0.15, blue, "gap_above_pp", "se_above_pp", "just above 1×")):
+        ax.hlines(y + off, lp[gap] - 1.96 * lp[se], lp[gap] + 1.96 * lp[se], color=col, lw=2, alpha=0.55)
+        ax.plot(lp[gap], y + off, "o", ms=7, color=col, mec=theme.SURFACE, mew=1.5, label=lab)
+    ax.axvline(0, color=theme.TEXT_2, lw=1)
+    ax.set_yticks(y, [str(x) for x in lp.label])
+    ax.set_xlabel("Approval gap, pts (95% CI, clustered by state)")
+    ax.grid(axis="x", color=theme.GRID)
+    ax.grid(axis="y", visible=False)
+    ax.legend(loc="lower left", fontsize=8.5, bbox_to_anchor=(0, 1.0), ncol=2, borderaxespad=0.1)
+    theme.title(ax, "No political gap near the threshold", " ")
+
+    ba = res["by_admin"]
+    dots(axes[1, 1], [f"{a} (n={int(r.n_left + r.n_right)})" for a, r in ba.iterrows()], ba.coef * 100,
+         ba.ci_lo * 100, ba.ci_hi * 100, [blue] * len(ba), "Jump in approval, pts (95% CI, pooled bandwidth)")
+    theme.title(axes[1, 1], "By administration, intervals are wide",
+                f"Biden +{ba.loc['Biden', 'coef'] * 100:.0f} pts (Holm p = {ba.loc['Biden', 'p_holm']:.2f}); "
+                "others not significant")
+    theme.source(fig, "Proxy RD at NOAA damage per capita = FEMA's statewide indicator, major-disaster requests "
+                      "1996–2026 with NOAA damage > 0. Placebo cutoffs use only data on their own side of 1×. "
+                      "Political gaps: local linear probability model\nwithin the main bandwidth (triangular "
+                      "weights). SEs clustered by state. Associations only.")
+    fig.subplots_adjust(left=0.2, right=0.98, top=0.92, bottom=0.11)
+    return theme.save(fig, "p18_rd_checks")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
        fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
-       fig_hero_approval_curves, fig_aid_ppml, fig_chart2_admin, fig_timing_cif, fig_timing_hr]
+       fig_hero_approval_curves, fig_aid_ppml, fig_chart2_admin, fig_timing_cif, fig_timing_hr,
+       fig_rd_chart5, fig_rd_checks]
 
 if __name__ == "__main__":
     for f in ALL:
