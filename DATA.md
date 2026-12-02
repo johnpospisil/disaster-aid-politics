@@ -168,6 +168,16 @@ The full profile is in [reports/eda/p12_profile.md](reports/eda/p12_profile.md),
 - **Horizon:** only requests made at least 180 days before the cut are used, and waits are censored at 180 days. This handles the unobserved pending requests (see P12 above) except for requests made before the cutoff that are still pending, which are missing entirely. Among decided requests, the share that waited over 180 days is under 1% for most administrations, 2.5% for Biden and 4.3% for Trump II. The gaps in FEMA request numbers were not used to estimate the number pending.
 - **Administration for timing:** the president in office while the request waits. Requests that straddle an inauguration (15 requests) are split into two episodes, with the second left-truncated at the inauguration. This differs from the approval models, which use the president on the decision date.
 
+### Robustness definitions (P19): `src/dap/models/robustness.py`
+
+- **Catastrophes:** [data/reference/catastrophes.csv](data/reference/catastrophes.csv) lists the costliest US tropical cyclones of 2004–2024 from NOAA NCEI's Billion-Dollar Weather and Climate Disasters list (https://www.ncei.noaa.gov/access/billions/events/US/1980-2024, retrieved 2026-12-02), plus the January 2025 Los Angeles fires (FEMA DR-4856-CA). Requests match on the storm name as a whole word in `incident_name`, the incident's start year and the hazard group, so storms that reuse a name (Tropical Storm Charley 1998, TD Ida 2009, Tropical Storm Maria 2011) are not caught. 70 main-sample requests are flagged.
+- **Alternative swing definitions,** all built from the MEDSL margins:
+  - `close8`: the state's two-party share in the previous election was 46–54%, which is National Popular Vote's "closely divided" band (https://www.nationalpopularvote.com/node/484 and /node/431, retrieved 2026-12-02). NPV reports that 94–100% of general-election campaign events in 2008–2024 fell in states in roughly this band.
+  - `avg2`: the average D − R margin over the previous two elections is under 5 points.
+  - `flipped`: the winning party changed at one of the previous two elections.
+  - **Not used:** a cited per-cycle list of campaign battleground states was found only for 2016 (NPV, 12 states with 10+ events) and 2024 (7 states). Those two cycles cover requests made only under the Trump administrations, so using the lists would break the even treatment of administrations.
+- **COVID-19:** the 167 COVID-19 requests (Trump I: 57 major disasters and 108 emergencies; Biden: 2 major disasters) have no NOAA hazard, so they are outside every damage-controlled model already. The robustness check drops all requests made in 2020 instead. The descriptive by-administration timing and approval tables, which do include COVID declarations, are also shown without them.
+
 ### Panel validation (P06)
 **Counts vs. published figures.** [data/reference/fema_published_counts.csv](data/reference/fema_published_counts.csv) holds 31 published benchmarks, each with its source and tolerance, and `tests/test_counts.py` checks them all. They all pass:
 - **FEMA's own table, "Number of Declarations Per Calendar Year since 1998"** (fema.gov, last modified 2008-04-30; read from the UNT End-of-Term web archive): major disaster and emergency counts for calendar 1998–2007. **All 20 cells match exactly.**

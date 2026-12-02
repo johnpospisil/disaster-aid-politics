@@ -35,6 +35,7 @@ models:
 	$(UV) python -m dap.models.aid_ppml
 	$(UV) python -m dap.models.timing
 	$(UV) python -m dap.models.threshold_rd
+	$(UV) python -m dap.models.robustness
 
 figures:
 	$(UV) python -m dap.viz.figures

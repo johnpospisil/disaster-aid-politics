@@ -776,10 +776,226 @@ def fig_rd_checks() -> list:
     return theme.save(fig, "p18_rd_checks")
 
 
+# ---------------------------------------------------------------- P19 robustness
+def _p19(name: str) -> pd.DataFrame:
+    from dap.models import robustness as rb
+    f = rb.TABLES / f"p19_{name}.csv"
+    if not f.exists():
+        rb.main()
+    return pd.read_csv(f)
+
+
+_P19_ROWS = {"approval": "Approval\n(AME, pct. points)", "ppml": "PA dollars\n(PPML, % difference)",
+             "timing": "Time to decision\n(hazard ratio, log scale)"}
+_P19_FMT = {"approval": "{:+.1f} pts", "ppml": "{:+.0f}%", "timing": "HR {:.2f}"}
+
+
+def fig_spec_curve() -> list:
+    """Chart 6 (P19): specification curves for the swing-state and co-partisan-governor estimates."""
+    from dap.models import robustness as rb
+    sc = _p19("spec_curve")
+    theme.apply()
+    fig, axes = plt.subplots(3, 2, figsize=(12, 10), gridspec_kw={"hspace": 0.42, "wspace": 0.16})
+    for j, term in enumerate(rb.FOCUS):
+        for i, model in enumerate(rb.MODELS):
+            ax = axes[i, j]
+            g = sc[(sc.model == model) & (sc.term == term)].sort_values("est").reset_index(drop=True)
+            null = 1.0 if model == "timing" else 0.0
+            x = np.arange(1, len(g) + 1)
+            sig = g.p < 0.05
+            col = theme.SERIES[0]
+            ax.vlines(x, g.lo, g.hi, color=col, alpha=0.28, lw=1.2)
+            ax.plot(x[~sig], g.est[~sig], "o", ms=4.5, mfc=theme.SURFACE, mec=col, mew=1.2, ls="none")
+            ax.plot(x[sig], g.est[sig], "o", ms=4.5, color=col, mec=col, ls="none")
+            mk = (g.swing_def == "swing5") & (g.damage == "main") & (g["sample"] == "main")
+            k = int(np.flatnonzero(mk)[0])
+            ax.plot(x[k], g.est[k], "o", ms=10, mfc="none", mec=theme.TEXT, mew=1.6)
+            ax.annotate("Main\nspec", (x[k], g.est[k]), xytext=(0, 14), textcoords="offset points",
+                        ha="center", va="bottom", fontsize=8, color=theme.TEXT)
+            ax.axhline(null, color=theme.TEXT_2, lw=1)
+            if model == "timing":
+                ax.set_yscale("log")
+                ax.set_yticks([0.7, 0.85, 1, 1.2, 1.4], ["0.7", "0.85", "1", "1.2", "1.4"])
+                ax.minorticks_off()
+                ax.set_ylim(0.65, 1.45)
+            elif model == "ppml":
+                ax.set_ylim(-80, 160)
+                ax.yaxis.set_major_formatter(StrMethodFormatter("{x:+.0f}%"))
+            else:
+                ax.set_ylim(-16, 12)
+                ax.yaxis.set_major_formatter(StrMethodFormatter("{x:+.0f}"))
+            lo_clip = g.lo < ax.get_ylim()[0]
+            hi_clip = g.hi > ax.get_ylim()[1]
+            ax.plot(x[lo_clip], np.full(lo_clip.sum(), ax.get_ylim()[0]), "v", ms=3.5, color=col, alpha=0.6,
+                    clip_on=False)
+            ax.plot(x[hi_clip], np.full(hi_clip.sum(), ax.get_ylim()[1]), "^", ms=3.5, color=col, alpha=0.6,
+                    clip_on=False)
+            ax.set_xlim(0, len(g) + 1)
+            ax.set_xticks([1, len(g) // 2, len(g)])
+            same = (np.sign(g.est - null) == np.sign(g.est.median() - null)).mean()
+            direction = {True: "above", False: "below"}[bool(g.est.median() > null)]
+            ax.text(0.02, 0.96, f"Median {_P19_FMT[model].format(g.est.median())} · {same:.0%} {direction} "
+                    f"{'1' if model == 'timing' else '0'} · {sig.sum()} of {len(g)} with p < 0.05",
+                    transform=ax.transAxes, fontsize=8.5, color=theme.TEXT, va="top",
+                    path_effects=[pe.withStroke(linewidth=3, foreground=theme.SURFACE)])
+            if j == 0:
+                ax.set_ylabel(_P19_ROWS[model], fontsize=9.5)
+            if i == 2:
+                ax.set_xlabel("Specification, sorted by estimate", fontsize=9)
+            if i == 0:
+                ax.set_title({"swing": "Swing state", "gov_copartisan": "Governor in president's party"}[term],
+                             fontsize=11.5, loc="left", pad=8)
+    fig.suptitle("Across 96 specifications, co-partisan governors see slightly higher approval; swing-state "
+                 "estimates stay null", x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.995)
+    fig.text(0.06, 0.945, "Each dot is one specification: 6 swing definitions × 4 damage measures × 4 samples "
+             "(with or without catastrophes and 2020). Filled = p < 0.05; lines = 95% CI\n(clustered by state). "
+             "Approval: logit, 1996–2026. PA dollars: PPML, approved declarations 1999–2026, 2025 $. "
+             "Timing: Cox, any decision within 180 days.", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Swing definitions: previous presidential margin < 3, 5 or 10 pts; two-party share 46–54% "
+                      "(National Popular Vote's \"closely divided\"); two-election average margin < 5; flipped "
+                      "at one of the last two elections.\nDamage: NOAA property + crops ÷ threshold; property "
+                      "only; the other functional form; deaths, counties and events only. Catastrophes: "
+                      "the costliest hurricanes since 2004 and the 2025 LA fires.\nSources: OpenFEMA, NOAA "
+                      "Storm Events, MEDSL, NCEI. Associations, not causal effects.")
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.89, bottom=0.12)
+    return theme.save(fig, "chart6_spec_curve")
+
+
+def fig_robustness_oat() -> list:
+    """P19: pooled estimates for each political variable, changing one analysis choice at a time."""
+    from dap.models import robustness as rb
+    o = _p19("oat")
+    o = o[o.admin == "Pooled"]
+    order = [(r[0], r[1], r[2], r[3]) for r in rb.ONE_AT_A_TIME]
+    lab = {**{("swing", s): d for s, d in rb.SWING_DEFS.items()}, **{("damage", g): d for g, d in rb.DAMAGE_DEFS.items()},
+           **{("sample", s): d for s, d in rb.SAMPLE_DEFS.items()}}
+    lab[("damage", "counts")] = "No dollars (deaths, counties, events)"
+    rows = []
+    for dim, sw, dmg, smp in order:
+        key = {"swing": sw, "damage": dmg, "sample": smp}[dim]
+        rows.append((dim, sw, dmg, smp, lab[(dim, key)]))
+    y = np.arange(len(rows))[::-1].astype(float)
+    gaps = {"damage": 0.5, "sample": 1.0}
+    for i, r in enumerate(rows):
+        y[i] -= gaps.get(r[0], 0)
+    terms = rb.POLITICAL
+    theme.apply()
+    fig, axes = plt.subplots(3, len(terms), figsize=(15, 11.5), sharey=True,
+                             gridspec_kw={"hspace": 0.38, "wspace": 0.1})
+    lims = {"approval": (-16, 12), "ppml": (-70, 140), "timing": (0.6, 1.6)}
+    for i, model in enumerate(rb.MODELS):
+        for j, term in enumerate(terms):
+            ax = axes[i, j]
+            null = 1.0 if model == "timing" else 0.0
+            lo_x, hi_x = lims[model]
+            for yi, (dim, sw, dmg, smp, _) in zip(y, rows, strict=True):
+                t = o[(o.model == model) & (o.term == term) & (o.swing_def == sw) & (o.damage == dmg)
+                      & (o["sample"] == smp)].iloc[0]
+                col = theme.TEXT if (dim == "swing" and sw == "swing5") else theme.SERIES[0]
+                ax.hlines(yi, max(t.lo, lo_x), min(t.hi, hi_x), color=col, lw=2, alpha=0.45)
+                for edge, cond, mk in ((lo_x, t.lo < lo_x, "<"), (hi_x, t.hi > hi_x, ">")):
+                    if cond:
+                        ax.plot(edge, yi, mk, color=col, ms=4.5, alpha=0.7, clip_on=False)
+                filled = t.p < 0.05
+                ax.plot(t.est, yi, "o", ms=6, color=col, mfc=col if filled else theme.SURFACE, mec=col, mew=1.4)
+            ax.axvline(null, color=theme.TEXT_2, lw=1)
+            if model == "timing":
+                ax.set_xscale("log")
+                ax.set_xticks([0.7, 1, 1.4], ["0.7", "1", "1.4"])
+                ax.minorticks_off()
+            ax.set_xlim(lo_x, hi_x)
+            if model == "ppml":
+                ax.set_xticks([-50, 0, 50, 100])
+                ax.xaxis.set_major_formatter(StrMethodFormatter("{x:+.0f}%"))
+                ax.tick_params(axis="x", labelsize=8.5)
+            ax.tick_params(axis="y", length=0)
+            ax.grid(axis="x", color=theme.GRID)
+            ax.grid(axis="y", visible=False)
+            if i == 0:
+                ax.set_title(ap.LABELS[term].replace(" (margin < 5 pts)", "").replace(
+                    "Governor in president's party", "Governor in\npresident's party").replace(
+                    "State voted for president's party", "State voted for\npresident's party").replace(
+                    "Senator on a FEMA committee", "Senator on a\nFEMA committee").replace(
+                    "Presidential election year", "Presidential\nelection year").replace(
+                    "Swing state", "Swing state\n(definition varies)"), fontsize=10, loc="center", pad=6)
+            if j == 0:
+                ax.set_ylabel(_P19_ROWS[model].replace("\n", " "), fontsize=10, labelpad=8)
+        axes[i, 0].set_yticks(y, [r[4] for r in rows], fontsize=8.5)
+    for i in range(3):
+        for yy, txt in ((y[0] + 0.7, "Swing definition"), (y[6] + 0.7, "Damage measure"), (y[9] + 0.7, "Sample")):
+            axes[i, 0].text(-0.02, yy, txt, transform=axes[i, 0].get_yaxis_transform(), ha="right", va="center",
+                            fontsize=8.5, fontweight="bold", color=theme.TEXT)
+    fig.suptitle("Co-partisan PA gap rests on catastrophes and the election-year timing gap on 2020; other "
+                 "estimates barely move", x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.995)
+    fig.text(0.06, 0.955, "Pooled estimates (95% CI, clustered by state), changing one analysis choice at a time "
+             "from the main specification (dark). Filled = p < 0.05.", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Approval: logit AME, 1996–2026. PA dollars: PPML, approved declarations 1999–2026, 2025 $. "
+                      "Timing: Cox, any decision within 180 days. Swing definitions change only the swing term; "
+                      "the other columns show how the remaining estimates respond.\nSources: OpenFEMA, NOAA Storm "
+                      "Events, MEDSL, NCEI. Associations, not causal effects.")
+    fig.subplots_adjust(left=0.2, right=0.98, top=0.9, bottom=0.08)
+    return theme.save(fig, "p19_robustness_oat")
+
+
+def fig_robustness_admin() -> list:
+    """P19: by administration, how many of the 11 one-at-a-time variants give p < 0.05, and in which direction."""
+    from matplotlib.colors import LinearSegmentedColormap
+
+    from dap.models import robustness as rb
+    o = _p19("oat")
+    b = o[o.admin != "Pooled"]
+    terms = rb.POLITICAL
+    short = {"swing": "Swing\nstate", "gov_copartisan": "Co-partisan\ngovernor",
+             "state_won_by_pres_party": "Voted for\npres. party", "sen_on_fema_committee": "FEMA cmte.\nsenator",
+             "pres_election_year": "Election\nyear"}
+    cmap = LinearSegmentedColormap.from_list("seq", ["#ffffff", "#cfe2f9", "#7fb2ee", "#257de0", "#0f4f99"])
+    theme.apply()
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5.4), gridspec_kw={"wspace": 0.08})
+    for ax, model in zip(axes, rb.MODELS, strict=True):
+        null = 1.0 if model == "timing" else 0.0
+        mat = np.full((len(ap.ADMINS), len(terms)), np.nan)
+        for r, a in enumerate(ap.ADMINS):
+            for c, t in enumerate(terms):
+                g = b[(b.model == model) & (b.admin == a) & (b.term == t)].dropna(subset=["p"])
+                if g.empty:
+                    ax.text(c, r, "n/a", ha="center", va="center", fontsize=8, color=theme.TEXT_2)
+                    continue
+                k = int((g.p < 0.05).sum())
+                mat[r, c] = k / len(g)
+                pos = int(((g.est - null) > 0).sum())
+                arrow = "▲" if pos > len(g) / 2 else "▼"
+                holm = int((g.p_holm < 0.05).sum())
+                txt = f"{k}/{len(g)} {arrow}" + (f"\nHolm {holm}" if holm else "")
+                ax.text(c, r, txt, ha="center", va="center", fontsize=8.5,
+                        color=theme.SURFACE if mat[r, c] > 0.6 else theme.TEXT)
+        ax.imshow(mat, cmap=cmap, vmin=0, vmax=1, aspect="auto")
+        ax.set_xticks(range(len(terms)), [short[t] for t in terms], fontsize=8)
+        ax.set_yticks(range(len(ap.ADMINS)), ap.ADMINS if model == "approval" else [""] * len(ap.ADMINS))
+        ax.tick_params(length=0)
+        ax.grid(False)
+        ax.set_xticks(np.arange(-0.5, len(terms)), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(ap.ADMINS)), minor=True)
+        ax.grid(which="minor", color=theme.SURFACE, lw=2)
+        ax.set_title(_P19_ROWS[model].replace("\n", " ").replace(", log scale", ""), fontsize=10.5,
+                     loc="left", pad=8)
+    fig.suptitle("By administration, few estimates hold across analysis choices, and they point in different "
+                 "directions", x=0.06, ha="left", fontsize=13, fontweight="bold", y=1.0)
+    fig.text(0.06, 0.905, "Each cell: how many of the 11 one-at-a-time variants give p < 0.05 (darker = more), and "
+             "the direction in most variants (▲ higher approval / more PA / faster decision; ▼ the reverse).\n"
+             "“Holm k”: variants in which the estimate survives Holm correction across that model's "
+             "30 administration × variable tests.", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Per-administration models use FEMA-region rather than state fixed effects. Trump II covers "
+                      "requests to 2026 (66 PPML declarations, with PA still accruing); n/a: no variation "
+                      "(e.g. no election year).\nSources: OpenFEMA, NOAA Storm Events, MEDSL. Associations, not "
+                      "causal effects.")
+    fig.subplots_adjust(left=0.08, right=0.99, top=0.8, bottom=0.17)
+    return theme.save(fig, "p19_robustness_admin")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
        fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
        fig_hero_approval_curves, fig_aid_ppml, fig_chart2_admin, fig_timing_cif, fig_timing_hr,
-       fig_rd_chart5, fig_rd_checks]
+       fig_rd_chart5, fig_rd_checks, fig_spec_curve, fig_robustness_oat, fig_robustness_admin]
 
 if __name__ == "__main__":
     for f in ALL:
