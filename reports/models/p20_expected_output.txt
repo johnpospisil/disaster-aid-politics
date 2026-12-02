@@ -1,0 +1,82 @@
+P20: each administration's first 445 days vs a model fitted on earlier data (data cut 2026-10-07)
+
+== Approval (main sample, major disasters) ==
+  Bush 43   2001-01-20–2002-04-10 n= 55 (train  312): observed 80.0% vs expected 85.8% [72.7%, 92.7%] under Clinton; P(sim ≤ obs)=0.245; denials 11 vs 7.8 expected; range over prior admins 85.8%–85.8%; level-rate rows 1
+  Obama     2009-01-20–2010-04-10 n= 95 (train  812): observed 91.6% vs expected 80.4% [70.5%, 87.4%] under Bush 43; P(sim ≤ obs)=0.999; denials 8 vs 18.6 expected; range over prior admins 80.4%–80.6%; level-rate rows 1
+  Trump I   2017-01-20–2018-04-10 n= 67 (train 1334): observed 91.0% vs expected 85.3% [76.1%, 92.5%] under Obama; P(sim ≤ obs)=0.965; denials 6 vs 9.9 expected; range over prior admins 80.8%–85.3%; level-rate rows 1
+  Biden     2021-01-20–2022-04-10 n= 70 (train 1561): observed 90.0% vs expected 89.6% [80.0%, 95.7%] under Trump I; P(sim ≤ obs)=0.653; denials 7 vs 7.3 expected; range over prior admins 84.4%–89.6%; level-rate rows 0
+  Trump II  2025-01-20–2026-04-10 n= 70 (train 1838): observed 68.6% vs expected 87.1% [77.1%, 94.3%] under Biden; P(sim ≤ obs)=0.001; denials 22 vs 9.0 expected; range over prior admins 83.6%–89.2%; level-rate rows 0
+
+  By governor party (relative to the president):
+  Bush 43   co-partisan n=37: 75.7% vs 86.3% [70.3%, 94.6%] P=0.119 | other n=18: 88.9% vs 84.8% [66.7%, 94.4%] P=0.893
+  Obama     co-partisan n=57: 94.7% vs 82.1% [68.4%, 91.2%] P=0.998 | other n=38: 86.8% vs 77.8% [63.2%, 89.5%] P=0.969
+  Trump I   co-partisan n=51: 92.2% vs 86.5% [76.5%, 94.1%] P=0.955 | other n=16: 87.5% vs 81.3% [62.5%, 100.0%] P=0.855
+  Biden     co-partisan n=33: 90.9% vs 89.2% [75.8%, 97.0%] P=0.741 | other n=37: 89.2% vs 90.0% [78.4%, 97.3%] P=0.576
+  Trump II  co-partisan n=37: 83.8% vs 88.5% [75.7%, 97.3%] P=0.293 | other n=33: 51.5% vs 85.5% [69.7%, 97.0%] P=0.000
+
+== Time to decision (Cox, 180-day horizon) ==
+  Bush 43   n= 55: median 8 d vs expected 10 [7, 14]; decided in 30 d 93% vs 83% [73%, 91%]; prior-admin medians 7–10
+  Obama     n= 95: median 17 d vs expected 12 [9, 14]; decided in 30 d 82% vs 82% [74%, 89%]; prior-admin medians 9–13
+  Trump I   n= 67: median 19 d vs expected 19 [13, 30]; decided in 30 d 67% vs 63% [51%, 75%]; prior-admin medians 9–19
+  Biden     n= 70: median 19 d vs expected 15 [11, 20]; decided in 30 d 87% vs 73% [63%, 83%]; prior-admin medians 8–18
+  Trump II  n= 70: median 49 d vs expected 38 [22, 70]; decided in 30 d 24% vs 44% [31%, 57%]; prior-admin medians 9–38
+
+Trump II, all requests decided by the cut: n=104, approval 77.9%; by governor co-partisan (1/0): {0.0: {'mean': 0.628, 'size': 43}, 1.0: {'mean': 0.885, 'size': 61}}
+
+== Raw approval by governor party ==
+       admin  mean_other  mean_copartisan  size_other  size_copartisan                                 sample  gap_pts
+0     Carter       0.526            0.480        19.0             25.0            All major-disaster requests   -4.632
+1     Reagan       0.642            0.667       159.0             96.0            All major-disaster requests    2.516
+2    Bush 41       0.738            0.844       103.0             77.0            All major-disaster requests   10.629
+3    Clinton       0.782            0.799       275.0            189.0            All major-disaster requests    1.712
+4    Bush 43       0.855            0.804       241.0            280.0            All major-disaster requests   -5.120
+5      Obama       0.814            0.898       291.0            244.0            All major-disaster requests    8.311
+6    Trump I       0.877            0.899       106.0            178.0            All major-disaster requests    2.152
+7      Biden       0.823            0.877       175.0            106.0            All major-disaster requests    5.450
+8   Trump II       0.596            0.887        47.0             62.0            All major-disaster requests   29.135
+9    Clinton       0.809            0.920       215.0            100.0  Main sample (1996–2026, NOAA hazards)   11.070
+10   Bush 43       0.864            0.818       236.0            269.0  Main sample (1996–2026, NOAA hazards)   -4.656
+11     Obama       0.833            0.900       281.0            241.0  Main sample (1996–2026, NOAA hazards)    6.767
+12   Trump I       0.861            0.886        79.0            149.0  Main sample (1996–2026, NOAA hazards)    2.515
+13     Biden       0.836            0.877       171.0            106.0  Main sample (1996–2026, NOAA hazards)    4.110
+14  Trump II       0.600            0.887        45.0             62.0  Main sample (1996–2026, NOAA hazards)   28.710
+
+== Denials the model expected to be approved (top by predicted probability) ==
+         admin state     incident_type                                       incident_name request_date decision_date  decision_days  noaa_ratio_to_threshold  gov_copartisan  p_expected
+2502   Bush 43    FL         Hurricane                                         R4-TS Barry   2001-08-06    2001-08-14              8                    1.726             1.0       0.997
+3849   Trump I    ID  Severe Ice Storm  FEMA_R10_SevereWinterStorm_2017-2-3_1430_PST_Idaho   2017-02-28    2017-03-21             21                   40.579             1.0       0.993
+3281     Obama    FL          Freezing                            Subfreezing Temperatures   2010-03-18    2010-04-16             29                   27.114             0.0       0.985
+2525   Bush 43    TX      Severe Storm                TX-Severe Storms & Flooding-11-15-01   2001-11-30    2002-01-09             40                    0.193             1.0       0.966
+2532   Bush 43    TN      Severe Storm            TN - Severe Weather System with Flooding   2002-02-06    2002-02-19             13                    0.640             1.0       0.965
+2516   Bush 43    MD           Tornado                         Tornadoes and Severe Storms   2001-10-02    2001-10-24             22                   17.563             0.0       0.965
+4369     Biden    WY         Snowstorm                           WY 2021 Winter Storm-Snow   2021-05-07    2021-07-21             75                    0.000             0.0       0.960
+3885   Trump I    ND      Severe Storm                                     ND-Severe Storm   2017-08-24    2017-11-14             82                    1.763             1.0       0.945
+4802  Trump II    AZ      Severe Storm      Severe Thunderstorms and Catastrophic Flooding   2025-10-24    2026-07-02            251                    1.823             0.0       0.945
+4348     Biden    AL           Tornado                             Severe Weather/Tornados   2021-02-12    2021-03-17             33                    0.000             0.0       0.943
+4850  Trump II    RI      Winter Storm                   Winter Storm Hernando - 2/22/2026   2026-04-08    2026-09-02            147                    0.000             0.0       0.925
+4796  Trump II    IL      Severe Storm      R5 IL - August 2025 Severe Storms and Flooding   2025-09-15    2026-02-07            145                   12.093             0.0       0.923
+4407     Biden    MD         Hurricane                           Remnants of Hurricane Ida   2021-09-27    2021-10-08             11                    0.134             0.0       0.921
+2474   Bush 43    OK  Severe Ice Storm                                OK-Ice Storm-1-27-01   2001-03-15    2001-04-03             19                    0.000             1.0       0.918
+3258     Obama    AL          Freezing                            Subfreezing Temperatures   2010-02-01    2010-04-28             86                    0.000             0.0       0.917
+4845  Trump II    NY      Winter Storm                   Winter Storm Hernando - 2/22/2026   2026-03-25    2026-09-02            161                    0.000             0.0       0.908
+4791  Trump II    VT      Severe Storm                R1_VT_Severe Storm-Flooding_07102025   2025-08-22    2026-02-07            169                    1.115             1.0       0.907
+4849  Trump II    MA      Winter Storm                   Winter Storm Hernando - 2/22/2026   2026-04-07    2026-09-02            148                    0.000             0.0       0.904
+2471   Bush 43    AR           Tornado                                AR-Tornadoes-2-24-01   2001-03-02    2001-03-16             14                    0.083             1.0       0.889
+4804  Trump II    AZ      Severe Storm          Arizona October Severe Storms and Flooding   2025-11-12    2026-02-07             87                    0.415             0.0       0.888
+4790  Trump II    IL      Severe Storm      R5 IL - July 2025 - Severe Storms and Flooding   2025-08-21    2026-04-10            232                    8.111             0.0       0.884
+3861   Trump I    PA         Snowstorm                    Severe Winter Storm - 03/13/2017   2017-05-02    2017-06-13             42                    0.020             0.0       0.878
+3215     Obama    OK      Severe Storm              Severe Storms, Tornadoes, and Flooding   2009-05-21    2009-09-02            104                   11.233             1.0       0.854
+4412     Biden    OR              Fire                            OR-Bootleg Fire-07/10/21   2021-10-06    2021-10-26             20                    0.000             1.0       0.843
+2493   Bush 43    TX      Severe Storm                           TX-Severe Weather-2-23-01   2001-05-30    2001-06-28             29                    0.290             1.0       0.833
+4380     Biden    KY             Flood                          R4 Kentucky Flash Flooding   2021-08-19    2021-10-08             50                    0.566             1.0       0.829
+4428     Biden    FL           Tornado                  R04 FL Severe Storms and Tornadoes   2022-01-24    2022-04-24             90                    0.272             0.0       0.787
+2520   Bush 43    TX      Severe Storm               TX-Severe Storms & Tornadoes-10-12-01   2001-10-25    2001-11-27             33                    1.438             1.0       0.786
+3888   Trump I    NY      Severe Storm                             NY June 30 Severe Storm   2017-08-31    2018-01-26            148                    0.706             0.0       0.746
+3234     Obama    IN      Severe Storm                          Severe Storms and Flooding   2009-09-09    2009-11-03             55                    0.058             0.0       0.701
+3890   Trump I    IL             Flood                             RV_IL_Flooding_07142017   2017-08-31    2017-11-07             68                    1.887             1.0       0.674
+3260     Obama    NY         Snowstorm                                           Snowstorm   2010-02-02    2010-05-10             97                    0.001             1.0       0.656
+4411     Biden    NM             Flood               New Mexico Severe Storms and Flooding   2021-10-06    2021-11-12             37                    0.422             1.0       0.637
+3224     Obama    PA             Flood                          Severe Storms and Flooding   2009-06-29    2009-09-03             66                    0.047             1.0       0.519
+3205     Obama    TX              Fire                                           Wildfires   2009-04-16    2009-05-08             22                    0.350             0.0       0.226
+3223     Obama    CA           Drought                                             Drought   2009-06-19    2009-10-19            122                    0.000             0.0       0.000
+3881   Trump I    ND           Drought                                        ND - Drought   2017-08-07    2017-10-07             61                    0.000             1.0       0.000

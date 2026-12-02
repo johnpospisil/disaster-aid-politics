@@ -36,6 +36,7 @@ models:
 	$(UV) python -m dap.models.timing
 	$(UV) python -m dap.models.threshold_rd
 	$(UV) python -m dap.models.robustness
+	$(UV) python -m dap.models.expected
 
 figures:
 	$(UV) python -m dap.viz.figures

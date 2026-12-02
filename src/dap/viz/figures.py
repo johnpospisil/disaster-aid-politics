@@ -992,10 +992,86 @@ def fig_robustness_admin() -> list:
     return theme.save(fig, "p19_robustness_admin")
 
 
+# ---------------------------------------------------------------- P20 observed vs expected
+def fig_expected() -> list:
+    """P20: each administration's first ~15 months, observed vs predicted by a model fitted on earlier data."""
+    from dap.models import expected as ex
+    f = ex.TABLES / "p20_approval.csv"
+    if not f.exists():
+        ex.main()
+    a = pd.read_csv(f).set_index("admin").reindex(ex.COHORTS)
+    t = pd.read_csv(ex.TABLES / "p20_timing.csv").set_index("admin").reindex(ex.COHORTS)
+    theme.apply()
+    fig, axes = plt.subplots(1, 3, figsize=(14, 5.6), sharey=True, gridspec_kw={"wspace": 0.12})
+    y = np.arange(len(ex.COHORTS))[::-1].astype(float)
+    exp_col, obs_col = theme.NEUTRAL, theme.SERIES[0]
+
+    def row(ax, yi, lo, hi, e, o, scale=100):
+        ax.hlines(yi, lo * scale, hi * scale, color=exp_col, lw=7, alpha=0.35, capstyle="round")
+        ax.plot(e * scale, yi, "|", ms=14, mew=2, color=exp_col)
+        ax.plot(o * scale, yi, "o", ms=8, color=obs_col, mec=theme.SURFACE, mew=1.5, zorder=3)
+
+    ax = axes[0]
+    for yi, r in zip(y, a.itertuples(), strict=True):
+        row(ax, yi, r.lo, r.hi, r.expected, r.observed)
+        ax.text(101, yi, f"{r.observed:.0%} vs {r.expected:.0%}", va="center", fontsize=8.5, color=theme.TEXT)
+    ax.set_xlim(50, 112)
+    ax.set_title("Approval rate, all requests", fontsize=11, loc="left", pad=8)
+
+    ax = axes[1]
+    for yi, r in zip(y, a.itertuples(), strict=True):
+        for dy, g, mk in ((0.17, "copartisan", "o"), (-0.17, "other", "D")):
+            lo, hi, e, o = (getattr(r, f"{g}_{k}") for k in ("lo", "hi", "expected", "observed"))
+            ax.hlines(yi + dy, lo * 100, hi * 100, color=exp_col, lw=5, alpha=0.35, capstyle="round")
+            ax.plot(e * 100, yi + dy, "|", ms=10, mew=2, color=exp_col)
+            ax.plot(o * 100, yi + dy, mk, ms=6.5, color=theme.SERIES[0] if g == "copartisan" else theme.SERIES[1],
+                    mec=theme.SURFACE, mew=1.2, zorder=3)
+    ax.set_xlim(40, 112)
+    ax.set_title("Approval rate, by governor's party", fontsize=11, loc="left", pad=8)
+
+    ax = axes[2]
+    for yi, r in zip(y, t.itertuples(), strict=True):
+        row(ax, yi, r.d30_lo, r.d30_hi, r.expected_30d, r.observed_30d)
+        ax.text(101, yi, f"median {r.observed_median:.0f} d\n(exp. {r.expected_median:.0f})", va="center",
+                fontsize=8, color=theme.TEXT)
+    ax.set_xlim(0, 125)
+    ax.set_title("Share decided within 30 days", fontsize=11, loc="left", pad=8)
+
+    for ax in axes:
+        ax.xaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+        ax.set_xticks([v for v in (0, 25, 50, 75, 100) if ax.get_xlim()[0] <= v <= 100])
+        ax.grid(axis="x", color=theme.GRID)
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+    axes[0].set_yticks(y, [f"{r.Index}\n{r.start[:7]} to {r.end[:7]} (n={r.n})" for r in a.itertuples()],
+                       fontsize=9)
+    h = [plt.Line2D([], [], color=obs_col, marker="o", ls="none", ms=8, label="Observed"),
+         plt.Line2D([], [], color=exp_col, marker="|", ms=12, mew=2, lw=7, alpha=0.5,
+                    label="Expected from earlier data, predecessor's norms (95% prediction interval)"),
+         plt.Line2D([], [], color=theme.SERIES[0], marker="o", ls="none", ms=6.5,
+                    label="Middle panel: governor in president's party"),
+         plt.Line2D([], [], color=theme.SERIES[1], marker="D", ls="none", ms=6.5, label="other governors")]
+    fig.legend(handles=h, loc="upper left", bbox_to_anchor=(0.06, 0.89), ncol=4, fontsize=9, handlelength=2.5)
+    fig.suptitle("Trump II approved fewer requests than the historical model predicts, the shortfall concentrated "
+                 "in states with governors of the other party", x=0.06, ha="left", fontsize=13, fontweight="bold",
+                 y=0.995)
+    fig.text(0.06, 0.925, f"Requests made in each administration's first {ex.WINDOW_DAYS} days (20 Jan to 10 Apr of "
+             "the next year), major disasters, 50 states + DC, NOAA-covered hazards. Models fitted only on requests "
+             "decided before that inauguration.", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Approval: P13 logit (FEMA-region, hazard and administration effects; damage and political "
+                      "variables). Timing: P17 Cox model, 180-day horizon. Intervals combine parameter and outcome "
+                      "uncertainty (2,000 simulations).\nPending requests are not in OpenFEMA: Trump II requests "
+                      "still undecided at the 7 Oct 2026 data cut are missing. Sources: OpenFEMA, NOAA Storm Events, "
+                      "MEDSL. Associations, not evidence of intent.")
+    fig.subplots_adjust(left=0.13, right=0.98, top=0.78, bottom=0.16)
+    return theme.save(fig, "p20_observed_vs_expected")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
        fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
        fig_hero_approval_curves, fig_aid_ppml, fig_chart2_admin, fig_timing_cif, fig_timing_hr,
-       fig_rd_chart5, fig_rd_checks, fig_spec_curve, fig_robustness_oat, fig_robustness_admin]
+       fig_rd_chart5, fig_rd_checks, fig_spec_curve, fig_robustness_oat, fig_robustness_admin,
+       fig_expected]
 
 if __name__ == "__main__":
     for f in ALL:
