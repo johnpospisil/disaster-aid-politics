@@ -43,7 +43,7 @@ figures:
 	$(UV) python -m dap.viz.maps
 
 report:
-	quarto render report/index.qmd
+	JUPYTER_PATH=$(CURDIR)/report/jupyter uv run quarto render report/index.qmd
 
 all: ingest-fema ingest-noaa ingest-ref build models figures report
 

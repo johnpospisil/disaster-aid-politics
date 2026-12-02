@@ -1,6 +1,390 @@
 ---
 title: "Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026"
-format: html
+subtitle: "Does a state's political importance, or its alignment with the president, predict whether its disaster requests are approved, how much aid follows and how fast, once damage is accounted for?"
+date: 2026-12-02
+date-format: "D MMMM YYYY"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    toc-location: left
+    number-sections: true
+    embed-resources: true
+    fig-align: center
+    fig-width: 10
+    theme: cosmo
+    fontsize: 1.0em
+    linestretch: 1.5
+    tbl-cap-location: top
+execute:
+  echo: false
+  warning: false
+jupyter: dap
 ---
 
-_Draft, written in P22._
+```{python}
+#| label: setup
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+from IPython.display import Markdown
+
+ROOT = Path.cwd().parent if Path.cwd().name == "report" else Path.cwd()
+T = ROOT / "reports" / "tables"
+FIG = "../reports/figures"
+ADMINS = ["Clinton", "Bush 43", "Obama", "Trump I", "Biden", "Trump II"]
+PARTY = {"Carter": "D", "Reagan": "R", "Bush 41": "R", "Clinton": "D", "Bush 43": "R", "Obama": "D",
+         "Trump I": "R", "Biden": "D", "Trump II": "R"}
+LABEL = {"swing": "Swing state (margin < 5 pts)", "gov_copartisan": "Governor in president's party",
+         "state_won_by_pres_party": "State voted for president's party",
+         "sen_on_fema_committee": "Senator on a FEMA committee", "pres_election_year": "Presidential election year"}
+POLITICAL = list(LABEL)
+
+
+def read(name, **kw):
+    return pd.read_csv(T / f"{name}.csv", **kw)
+
+
+def minus(s: str) -> str:
+    return s.replace("-", "−") if s[:1] == "-" or " -" in s else s
+
+
+def sgn(x, d=1, unit=""):
+    if round(x, d) == 0:
+        return f"{0:.{d}f}{unit}"
+    return minus(f"{x:+.{d}f}{unit}")
+
+
+def pfmt_eq(p):
+    """'= 0.05' or '< 0.001', for use after a bare 'p'."""
+    v = pfmt(p)
+    return v.replace("<", "< ") if v.startswith("<") else f"= {v}"
+
+
+def pfmt(p):
+    return "<0.001" if p < 0.001 else f"{p:.3f}" if p < 0.01 else f"{p:.2f}"
+
+
+def md_table(df: pd.DataFrame) -> Markdown:
+    cols = list(df.columns)
+    out = ["| " + " | ".join(cols) + " |", "|" + "|".join("---" for _ in cols) + "|"]
+    out += ["| " + " | ".join(str(v) for v in row) + " |" for row in df.itertuples(index=False)]
+    return Markdown("\n".join(out))
+
+
+ame = read("p13_approval_pooled_ame", index_col=0)
+lpm = read("p13_approval_lpm", index_col=0)
+by13 = read("p13_approval_by_admin_ame", index_col=0)
+ppml = read("p15_ppml_pooled", index_col=0)
+trim = read("p15_ppml_trim", index_col=0)
+logols = read("p15_log_ols", index_col=0)
+km = read("p17_km_admin").set_index("admin")
+cox = read("p17_cox_pooled", index_col=0)
+cox_no2020 = read("p17_cox_no2020", index_col=0)
+rd = read("p18_rd_main")
+sc = read("p19_spec_curve")
+oat = read("p19_oat")
+covid = read("p19_covid")
+e_appr = read("p20_approval").set_index("admin")
+e_time = read("p20_timing").set_index("admin")
+govp = read("p20_gov_party")
+```
+
+::: {.callout-note appearance="simple" icon="false"}
+## Key findings
+
+- **Damage, not politics, decides most requests.** Across 1,924 major-disaster requests from 1996 to 2026, recorded damage and deaths are by far the strongest predictors of approval. Predicted approval rises from about 69–78% for small events to about 99% for the largest.
+- **Political variables matter little, and the small associations that exist are fragile.** A governor from the president's party is associated with approval about 3 points higher. That estimate stays between +2.9 and +4.3 points across 96 robustness specifications but is borderline (p ≈ 0.01–0.12). Swing states are not approved more often under any of six swing definitions.
+- **Aid dollars follow damage.** The co-partisan-governor gap in Public Assistance dollars rests on a handful of catastrophes and disappears without them. An election-year gap persists, but it coincides with heavy hurricane seasons.
+- **Decisions have slowed under each recent administration.** The median wait from request to decision rose from about a week (Reagan to Clinton) to 11–12 days (Bush 43, Obama), 16 (Trump I), 20 (Biden) and 50 days (Trump II, requests to April 2026).
+- **2025–26 is the clearest departure from the historical pattern.** Compared with a model fitted only on earlier years, Trump II's first 15 months show fewer approvals than predicted (69% vs 87%). The shortfall is among states whose governor is not of the president's party (52% vs 86%), a gap that partly overlaps with region. Obama's first 15 months ran *above* the model's prediction.
+- **These are associations, not evidence of intent.** NOAA's damage figures are a noisy stand-in for the assessments FEMA actually uses, and FEMA's decisions also reflect information these data do not contain.
+:::
+
+# The question
+
+When a disaster overwhelms a state, its governor can ask the President to declare a **major disaster**. That declaration opens federal funding for rebuilding public infrastructure (Public Assistance, PA) and, often, aid to households. The decision rests with the President. FEMA advises, using damage assessments and a statewide **per-capita damage indicator** ($1.97 per resident in FY2026) as one of several factors. Because the final call is discretionary, researchers have long asked whether politics enters it.
+
+This report asks, for every administration from 1980 to 2026 and in the same way for each:
+
+- **Approval:** with damage held constant, are requests more likely to be approved for swing states, for states whose governor shares the president's party, or for states that voted for the president?
+- **Aid:** do those states receive more Public Assistance per dollar of damage?
+- **Timing:** are their requests decided faster?
+- **Election years:** do declarations rise in presidential election years?
+- **The threshold:** near the per-capita indicator, where FEMA's discretion matters most, do political variables shift approval?
+- **2025–26:** how do approval and timing under the current administration compare with what the historical pattern predicts?
+
+The test the analysis set itself: **if political variables have no predictive power once damage is controlled for, across administrations, then the politics hypothesis is wrong.** For the most part, that is what the data show. The main exception is 2025–26.
+
+# Data
+
+| Source | What it provides | Coverage used |
+|---|---|---|
+| OpenFEMA Disaster Declarations Summaries (v2) | Every approved declaration, its request and declaration dates and its programs | 1980–Nov 2026 |
+| OpenFEMA Declaration Denials (v1) | Every turned-down request | 1980–Oct 2026 |
+| OpenFEMA Public Assistance Funded Projects | Federal PA obligated per declaration | declarations from 1998–99 |
+| NOAA Storm Events database | Property and crop damage, deaths and injuries per weather event, matched to each request by state, dates (±3 days) and hazard type | full coverage of all event types from 1996 |
+| Federal Register notices | FEMA's statewide per-capita indicator for each fiscal year | FY1986–FY2027 |
+| Census Bureau | State and county population | 1980–2026 |
+| MIT Election Data and Science Lab; CSPP and Wikidata; Voteview; Stewart & Woon | Presidential vote margins, governors' parties, Senate delegations and committee seats | 1976–2026 |
+| BLS CPI-U | Inflation adjustment; **all dollars are 2025 dollars** | 1970–2026 |
+
+The unit of analysis is a **request**: one state's ask for a major-disaster declaration for one event. Approved declarations and denials are stacked into one table of 4,914 requests. Political variables are measured on the request date, against the president in office.
+
+**Analysis windows.** NOAA's Storm Events database records only hail, wind and tornadoes before 1996, so **every model that controls for damage uses 1996–2026**. 1980–95 appears only descriptively. Aid-dollar models use 1999–2026, when PA project data begin. All comparisons between administrations should be read with these windows in mind: Clinton's damage-controlled record covers 1996–2000 only, and Trump II's covers January 2025 to the October 2026 data cut.
+
+**Two data limits shape everything below.**
+
+1. **Damage is measured by NOAA, not by FEMA.** FEMA compares its own preliminary damage assessments with the per-capita indicator, and those assessments are not public. NOAA's figures are a noisy stand-in: they miss some catastrophes almost entirely (NOAA records $25 million of damage for Hurricane Sandy in New York, against $20.8 billion of federal PA) and record the January 2025 Los Angeles fires at $0. The models include a flag for NOAA $0 and are rerun without dollar damage at all (Section 5).
+2. **Pending requests are invisible.** OpenFEMA lists a request only once it has been decided. Recent requests that are still waiting are missing, which understates recent waits. The timing analysis therefore uses a common data cut (7 October 2026) and a 180-day follow-up horizon, and counts requests undecided by then as still waiting.
+
+# Methods
+
+All models use standard errors clustered by state and are run **pooled and separately for each administration**, with every administration presented the same way.
+
+- **Approval:** logistic regression of approval on the political variables, controlling for log(1 + NOAA damage per capita ÷ the statewide indicator), a NOAA-$0 flag, log(1 + deaths), log(1 + counties hit), and hazard, state and administration fixed effects. Effects are average marginal effects in percentage points.
+- **Aid dollars:** Poisson pseudo-maximum likelihood (PPML) on federal PA dollars for approved declarations, with the same kinds of controls, shown with and without the largest declarations and as an equal-weight log-dollar model.
+- **Timing:** Kaplan–Meier curves of days from request to decision by administration, and cause-specific Cox models for any decision, approval and denial. Waits that span an inauguration are split between the two presidents.
+- **Threshold:** a regression discontinuity at 1× the per-capita indicator (rdrobust, data-driven bandwidth), with a density test, placebo cutoffs and covariate balance checks.
+- **Robustness:** six swing-state definitions, four damage measures, and samples with and without catastrophes and 2020. Each is changed one at a time, and all combinations are run (96 specifications per model).
+- **2025–26:** each administration's first 445 days is compared with a model fitted only on requests decided before its inauguration, assuming the new administration decided like its predecessor. The comparison uses 95% prediction intervals.
+
+**Variables.** *Swing state:* the previous presidential margin in the state was under 5 points. *Co-partisan governor:* the governor's party matches the president's. *State voted for the president's party:* the president's party carried the state in the previous presidential election. *FEMA-committee senator:* a senator sits on Homeland Security and Governmental Affairs or Appropriations. *Election year:* the request was made in a presidential election year.
+
+# Results
+
+## Damage drives approval
+
+![Predicted approval rises steeply with recorded damage. The swing-state and co-partisan-governor curves differ by a few points, with overlapping bands.](../reports/figures/hero_approval_curves.png){#fig-hero}
+
+```{python}
+#| label: tbl-approval
+#| tbl-cap: "Approval, pooled 1996–2026 (n = 1,924 requests): average marginal effects, percentage points"
+rows = []
+for k in POLITICAL + ["log_dmg_ratio", "log_deaths", "noaa_zero"]:
+    r = ame.loc[k]
+    lab = {"log_dmg_ratio": "Damage: log(1 + NOAA damage ÷ indicator)", "log_deaths": "Deaths: log(1 + deaths)",
+           "noaa_zero": "NOAA damage recorded as $0"}.get(k, LABEL.get(k))
+    rows.append({"Variable": lab, "Logit AME": sgn(r.ame_pp), "95% CI": minus(f"{r.ci_lo_pp:.1f} to {r.ci_hi_pp:.1f}"),
+                 "p": pfmt(r.p), "Linear probability model": f"{sgn(lpm.loc[k, 'ame_pp'])} (p {pfmt_eq(lpm.loc[k, 'p'])})"})
+md_table(pd.DataFrame(rows))
+```
+
+Requests were approved 85% of the time from 1996 to 2026. Each log unit of damage relative to the indicator raises approval by about 7 points, and each log unit of deaths by about 5. The political variables are small by comparison:
+
+- **Co-partisan governor:** +3.3 points (p = 0.057; p = 0.04 in the linear model). This is the largest political association and the only one near conventional significance.
+- **Swing state:** −5.2 points, the *opposite* of what a "swing states get more" story predicts, and not significant.
+- **The other three political variables** are near zero.
+
+## Aid dollars follow damage, and a few catastrophes
+
+```{python}
+#| label: tbl-ppml
+#| tbl-cap: "Federal Public Assistance dollars, approved declarations 1999–2026 (n = 1,329; $162 bn, 2025 $): % difference in expected dollars"
+rows = []
+for k in ["gov_copartisan", "pres_election_year", "sen_on_fema_committee", "swing", "state_won_by_pres_party"]:
+    rows.append({"Variable": LABEL[k],
+                 "PPML (all)": f"{sgn(ppml.loc[k, 'pct'], 0, '%')} (p {pfmt_eq(ppml.loc[k, 'p'])})",
+                 "PPML without 10 largest": f"{sgn(trim.loc[k, 'pct'], 0, '%')} (p {pfmt_eq(trim.loc[k, 'p'])})",
+                 "Equal weight (log OLS)": f"{sgn(logols.loc[k, 'pct'], 0, '%')} (p {pfmt_eq(logols.loc[k, 'p'])})"})
+md_table(pd.DataFrame(rows))
+```
+
+Public Assistance is extremely concentrated: the largest 1% of declarations hold half of all dollars, and Katrina (Louisiana) and Sandy (New York) alone hold about a quarter. In a dollar-weighted model, co-partisan governors' states receive about a third more PA for the same recorded damage. That gap falls to +14% (not significant) without the ten largest declarations, and to +4% when every declaration counts equally.
+
+The catastrophes behind it come from administrations of both parties: Sandy in New York under Obama, and Katrina in Mississippi, Ike and Harvey in Texas, Irma and Michael in Florida, Ida in Louisiana and Helene in North Carolina. They are also events NOAA under-records, so the political variables partly absorb mismeasured damage. The election-year gap is more persistent (+46%, and +35% without catastrophes). Several of the costliest hurricane seasons fell in election years, and the data cannot separate a weather calendar from an election calendar.
+
+![Federal PA per dollar of NOAA-recorded damage ranges from 2¢ (Arizona) to $3.89 (New York). High values mostly mark catastrophes NOAA under-recorded.](../reports/figures/chart4_aid_map.png){#fig-map}
+
+An interactive version of the map, with per-state details, is in `reports/figures/chart4_aid_map.html`.
+
+## Decisions have slowed under each recent administration
+
+![Damage-adjusted approval held at 84–88% from Clinton to Biden, then 77% under Trump II. Median waits rose from about a week to 50 days.](../reports/figures/chart2_admin_comparison.png){#fig-admin}
+
+```{python}
+#| label: tbl-timing
+#| tbl-cap: "Time from request to decision by administration (requests 1980 – April 2026, 180-day horizon)"
+order = ["Carter", "Reagan", "Bush 41", *ADMINS]
+c = covid[covid.set == "All requests"].set_index("admin")
+rows = []
+for a in order:
+    r = km.loc[a]
+    rows.append({"Administration": f"{a} ({PARTY[a]})", "Requests": int(r.requests),
+                 "Median days (95% CI)": f"{r.median_days:.0f} ({r.median_lo:.0f}–{r.median_hi:.0f})",
+                 "Decided in 30 days": f"{r.decided_30d:.0%}",
+                 "Raw approval": f"{c.loc[a, 'approval_rate']:.0%}"})
+md_table(pd.DataFrame(rows))
+```
+
+Waits lengthened steadily, and the change spans administrations of both parties.
+
+- **The share decided within 30 days** fell from 84–92% (Reagan to Obama) to 72% (Trump I and Biden) and 25% (Trump II).
+- **Larger and deadlier disasters are decided sooner.** In the Cox models, each log unit of damage raises the hazard of a decision by 27%.
+- **No political variable consistently speeds up or slows down decisions.** The one pooled exception, slower decisions for requests made in presidential election years (hazard ratio 0.87), comes mostly from 2020, the COVID-19 workload year. Without 2020 it is 0.91 (p = 0.08).
+- **COVID-19 shortened Trump I's apparent wait.** Without its 51 quickly decided COVID-19 requests, Trump I's median wait is 21 days rather than 16, about the same as Biden's.
+
+Damage-adjusted approval, the average predicted approval if every 1996–2026 request had been decided under that administration, was 86% (Clinton), 84% (Bush 43), 86% (Obama), 88% (Trump I), 86% (Biden) and 77% (Trump II, 69–83%).
+
+## Election years
+
+![Election years average slightly more declarations than nearby years, because they have more requests, not easier approval.](../reports/figures/chart3_declarations_election_years.png){#fig-election}
+
+Presidential election years averaged 48 approved declarations against 44 in other years, or 1.13× the local trend. Requests rose by the same proportion, and with damage held constant an election-year request is no more likely to be approved (−1.6 points, not significant). The extra declarations reflect more requests, not easier approval.
+
+## At the threshold
+
+```{python}
+r = rd.iloc[0]
+Markdown(f"Near FEMA's per-capita indicator, approval **appears to step up by about {r.coef * 100:.1f} points** "
+         f"(robust 95% CI {minus(f'{r.rb_lo * 100:.1f}')} to {r.rb_hi * 100:+.1f}; robust p = {r.p_robust:.3f}), using "
+         f"{int(r.n_left + r.n_right):,} requests within the data-driven bandwidth.")
+```
+
+![Binned approval rates either side of the indicator, with local-linear fits. A histogram below shows no bunching at the line.](../reports/figures/chart5_threshold_rd.png){#fig-rd}
+
+The design passes its checks:
+
+- no bunching of requests at the line (density test p = 0.60);
+- no jumps at placebo cutoffs;
+- balanced covariates, except for one of seven.
+
+But the jump does not survive halving the bandwidth or dropping requests closest to the line. Because FEMA applies the indicator to its own assessments, not NOAA's, this is a proxy test, and a noisy running variable blurs any true jump.
+
+**No political variable shifts approval near the threshold.** All near-threshold political gaps have p > 0.19. By administration, the jump is positive in five of six. It is significant only under Biden (+38 points, on 134 requests near the line).
+
+## Administration by administration
+
+```{python}
+#| label: tbl-byadmin
+#| tbl-cap: "Approval: political estimates by administration (logit AME, percentage points; region and hazard fixed effects). Holm-adjusted p across the 29 estimates in brackets"
+rows = []
+for a in ADMINS:
+    t = by13[by13.admin == a]
+    row = {"Administration": f"{a} ({PARTY[a]})", "n": int(t.n.iloc[0])}
+    for k, short in [("gov_copartisan", "Co-partisan governor"), ("swing", "Swing state"),
+                     ("state_won_by_pres_party", "Voted for president's party"), ("pres_election_year", "Election year")]:
+        row[short] = (f"{sgn(t.loc[k, 'ame_pp'], 0)} (p {pfmt(t.loc[k, 'p'])}) [{pfmt(t.loc[k, 'p_holm'])}]"
+                      if k in t.index else "—")
+    rows.append(row)
+md_table(pd.DataFrame(rows))
+```
+
+Run separately for each administration, the political estimates point in different directions, and none survives correction for multiple comparisons in the main specification.
+
+![By administration, how many of 11 analysis variants give p < 0.05 for each political variable, and in which direction.](../reports/figures/p19_robustness_admin.png){#fig-admin-robust}
+
+The estimates that recur across analysis variants come from administrations of both parties and point in different directions:
+
+- **Clinton:** higher approval for states that voted for him.
+- **Obama and Biden:**
+  - lower approval for swing states;
+  - more PA dollars for co-partisan governors, though neither PA estimate survives multiple-comparison correction once the catastrophes are dropped.
+- **Trump I:** slower decisions in 2020.
+- **Biden:** faster decisions for states that voted for him.
+
+With five variables, three models and six administrations, some such patterns are expected by chance. **The by-administration evidence does not show either party's presidents systematically favoring their own side.**
+
+## 2025–26 against the historical pattern
+
+![Each administration's first 445 days, observed against a model fitted only on earlier data (95% prediction intervals).](../reports/figures/p20_observed_vs_expected.png){#fig-2025}
+
+```{python}
+#| label: tbl-2025
+#| tbl-cap: "First 445 days of each administration (20 Jan – 10 Apr of the following year): observed vs expected under the predecessor's decision patterns"
+rows = []
+for a in e_appr.index:
+    r, t = e_appr.loc[a], e_time.loc[a]
+    rows.append({"Administration": f"{a} ({PARTY[a]})", "Requests": int(r.n),
+                 "Approval: observed vs expected (95% PI)": f"{r.observed:.0%} vs {r.expected:.0%} ({r.lo:.0%}–{r.hi:.0%})",
+                 "Other-party governors": f"{r.other_observed:.0%} vs {r.other_expected:.0%} ({r.other_lo:.0%}–{r.other_hi:.0%})",
+                 "Decided in 30 days": f"{t.observed_30d:.0%} vs {t.expected_30d:.0%} ({t.d30_lo:.0%}–{t.d30_hi:.0%})"})
+md_table(pd.DataFrame(rows))
+```
+
+Reporting in 2025–26 described more denials and longer waits:
+
+- **AP (July 2026):** Trump approved 80% of requests from Republican governors and about 60% from Democratic governors.
+- **E&E News (March 2026):** 23% approval for "blue" states and 89% for "red" states, using a stricter definition.
+- **Andrew Rumbach (June 2026):** a denial rate near 30%, against about 15% historically.
+
+These data reproduce the governor-party pattern. Raw approval under Trump II is 89% for co-partisan governors and 60% for others, a 29-point gap. No earlier administration since Carter had a gap outside −5 to +11 points.
+
+The out-of-sample comparison puts this in context:
+
+- **Overall approval.** Trump II's first 15 months were approved at 69%, against 87% predicted (interval 77–94%). That is about 2.4 times the expected number of denials.
+- **The shortfall is among other-party governors:** 52% approved against 86% predicted, while co-partisan governors' requests were approved about as predicted.
+- **Region overlaps with governor party.** Under Trump II, FEMA Regions 1, 2 and 9 (New England, New York–New Jersey, and the Southwest-Pacific) had almost no requests from co-partisan governors, and their other-party requests were approved 3 times out of 11. In regions with both kinds of governor the gap is smaller (71% vs 90%) but present.
+- **Other departures occur.** Obama's first 15 months ran *above* their predicted approval (92% vs 80%), and Biden's and Bush 43's were decided faster than predicted.
+- **Waits:** Trump II's median of 49 days is within its predicted range, because its requests were weighted toward winter storms and low-recorded-damage events, which historically wait longer. But only 24% of its requests were decided within 30 days, below the predicted 31–57%.
+
+Requests still pending at the data cut are not observed, so Trump II's figures may change. The White House has said there is "no politicization" of disaster decisions and that the President gives requests "a more thorough review". These data cannot test either claim.
+
+**Policy context.** The FEMA Review Council, created by Executive Order 14180 in January 2025, approved its final report on 7 May 2026. It leaves room to raise the per-capita indicator and shift smaller disasters to states. If adopted, a higher indicator would lower the approval rates these models would predict for requests near today's threshold.
+
+# Robustness
+
+![Specification curves: 96 combinations of swing definition, damage measure and sample for the swing-state and co-partisan-governor estimates, in each of the three models.](../reports/figures/chart6_spec_curve.png){#fig-spec}
+
+```{python}
+g = sc[(sc.model == "approval") & (sc.term == "gov_copartisan")]
+s = sc[(sc.model == "approval") & (sc.term == "swing")]
+pg = sc[(sc.model == "ppml") & (sc.term == "gov_copartisan")]
+Markdown(
+    f"- **Co-partisan governor, approval:** positive in all {len(g)} specifications ({sgn(g.est.min())} to "
+    f"{sgn(g.est.max())} points), with p < 0.05 in {int((g.p < 0.05).sum())} of them. The association is stable in "
+    f"size but statistically borderline.\n"
+    f"- **Swing state, approval:** median {sgn(s.est.median())} points, p < 0.05 in {int((s.p < 0.05).sum())} of "
+    f"{len(s)}. There is no evidence that swing states are approved more often, under any definition.\n"
+    f"- **Co-partisan governor, PA dollars:** median {sgn(pg[pg['sample'].isin(['main', 'no_2020'])].est.median(), 0, '%')} "
+    f"across the 48 specifications that keep the catastrophes and {sgn(pg[pg['sample'].isin(['no_cat', 'no_cat_2020'])].est.median(), 0, '%')} across the 48 that drop them.\n"
+    f"- **Timing:** both estimates stay close to a hazard ratio of 1 in every specification.")
+```
+
+![One analysis choice changed at a time, for every political variable in every model.](../reports/figures/p19_robustness_oat.png){#fig-oat}
+
+**What the alternatives were:**
+
+- **Swing definitions:**
+  - previous margin under 3, 5 or 10 points;
+  - National Popular Vote's "closely divided" band (two-party share 46–54%);
+  - average margin under 5 over two elections;
+  - states that flipped at one of the last two elections.
+
+  Cited campaign-battleground lists exist only for 2016 and 2024, which would cover only the Trump administrations, so they were not used.
+- **Damage measures:**
+  - NOAA property and crop damage (main);
+  - property only;
+  - an alternative functional form;
+  - no dollar figures at all (deaths, counties, events).
+
+  FEMA's own PA obligations exist only for approved requests, so they cannot control for damage in an approval model. They were used in a time-to-approval check, where they gave the same null results.
+- **Samples:** without the costliest hurricanes since 2004 and the 2025 Los Angeles fires (70 requests), and without 2020. COVID-19 declarations are outside every damage-controlled model already, because NOAA records no biological hazard.
+
+# Limitations
+
+- **Damage is measured with error.** NOAA's Storm Events figures are not what FEMA compares with the indicator. Where NOAA misses a catastrophe's damage, other variables, political ones included, can absorb the gap. FEMA's preliminary damage assessments would be the better measure. They are published for many declarations from about 2008, but were not collected here.
+- **Unobserved factors.** FEMA also weighs insurance coverage, local capacity, recent disasters, concentrated impacts and the state's own resources. None of these is in the data, and any of them could be correlated with politics.
+- **Pending requests are missing,** which understates the most recent waits and may bias recent approval rates in either direction.
+- **The windows differ by administration.** Damage-controlled results cover Clinton from 1996 only and Trump II to October 2026 only. 1980–95 is descriptive.
+- **Small samples.** By-administration models have 99–517 requests, and the 2025–26 comparison has about 70 per window. Intervals are wide, and with dozens of tests some "significant" estimates are expected by chance. Multiple-comparison corrections are reported throughout.
+- **Region and party overlap.** Governor party is concentrated geographically in some periods, especially 2025–26, so within one administration the data cannot fully separate a party pattern from a regional one.
+
+# What this report does not claim
+
+- **Intent.** Every result here is a statistical association conditional on the controls. Associations can arise from unmeasured damage, regional differences, paperwork quality, timing of events, or chance. None of the estimates shows why a request was approved, denied or delayed.
+- **That any administration acted improperly.** Each administration is analyzed with the same models and presented the same way. Where an estimate stands out, the report gives its size, its uncertainty and the checks it fails.
+- **That NOAA damage is FEMA's measure.** The threshold analysis is a proxy test of where a public damage measure crosses the published line, not a test of FEMA's rule.
+- **Causal effects of party or swing status.** These are not randomly assigned, and the comparisons are observational.
+
+# Reproducibility
+
+All data are public. Every download is scripted and cached, and `make all` rebuilds the analysis from scratch: ingest, build, models, figures and this report.
+
+- **Code:** `src/dap/`.
+- **Tests:** `tests/`, 177 tests, including pins on every headline estimate.
+- **Data documentation:** `DATA.md` gives sources, retrieval dates, row counts, matching rules and the 2025–26 reporting cited here.
+- **Model notes:** `reports/models/` has one note per analysis, with full output.
+- **Tables:** `reports/tables/`.
+- **Figures:** `reports/figures/`, with alt text in its README.
