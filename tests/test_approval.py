@@ -28,14 +28,14 @@ def res():
 @needs
 def test_pooled_sample(res):
     a = res["pooled"].attrs
-    assert a["n_sample"] == 1956 and a["n"] == 1926
+    assert a["n_sample"] == 1954 and a["n"] == 1924
     assert set(a["dropped"]["state"]) == {"DC", "NV"} and a["dropped"]["hazard_group"] == ["drought"]
 
 
 @needs
 @pytest.mark.parametrize("var,ame,tol", [
-    ("log_dmg_ratio", 6.71, 0.05), ("log_deaths", 5.29, 0.05), ("gov_copartisan", 3.41, 0.05),
-    ("swing", -5.20, 0.05), ("state_won_by_pres_party", 1.80, 0.05), ("pres_election_year", -1.64, 0.05),
+    ("log_dmg_ratio", 6.69, 0.05), ("log_deaths", 5.24, 0.05), ("gov_copartisan", 3.29, 0.05),
+    ("swing", -5.17, 0.05), ("state_won_by_pres_party", 1.97, 0.05), ("pres_election_year", -1.64, 0.05),
 ])
 def test_pinned_pooled_ame(res, var, ame, tol):
     assert res["pooled"].loc[var, "ame_pp"] == pytest.approx(ame, abs=tol)

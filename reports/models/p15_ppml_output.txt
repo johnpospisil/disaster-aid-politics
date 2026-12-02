@@ -1,0 +1,74 @@
+POOLED PPML (state + hazard + admin FE), n=1329 of 1329, requested (1999, 2026), total PA $161.6 bn (2025 $), median $15.1 M
+                                                     label       pct   pct_lo    pct_hi      p
+swing                         Swing state (margin < 5 pts)   -14.106  -60.503    86.797  0.701
+gov_copartisan               Governor in president's party    34.049    9.237    64.498  0.005
+state_won_by_pres_party  State voted for president's party    -5.914  -19.661    10.186  0.449
+sen_on_fema_committee          Senator on a FEMA committee    33.880    0.026    79.190  0.050
+pres_election_year              Presidential election year    45.623   22.676    72.862  0.000
+log_dmg                       log(1 + NOAA damage, 2025 $)    18.674   11.771    26.004  0.000
+noaa_zero                                 NOAA damage = $0  1710.859  425.286  6142.707  0.000
+log_deaths                                 log(1 + deaths)    96.354   78.998   115.392  0.000
+log_counties                         log(1 + counties hit)   -33.636  -43.985   -21.375  0.000
+log_pop                              log(state population)   -43.523  -88.882   186.894  0.491
+
+WITHOUT THE 10 LARGEST PA DECLARATIONS, n=1319:
+                              pct    pct_lo     pct_hi      p
+swing                       5.276   -41.991     91.057  0.866
+gov_copartisan             13.782    -7.610     40.126  0.224
+state_won_by_pres_party    -7.858   -22.913     10.137  0.369
+sen_on_fema_committee      14.289   -21.273     65.915  0.482
+pres_election_year         20.623     2.249     42.298  0.026
+log_dmg                    23.786    14.946     33.306  0.000
+noaa_zero                5060.343  1367.832  18041.811  0.000
+log_deaths                 57.770    39.233     78.774  0.000
+log_counties              -15.012   -26.408     -1.851  0.027
+log_pop                   -24.941   -93.879    820.434  0.823
+
+OLS ON log(PA $) (equal weight per declaration):
+                             pct   pct_lo    pct_hi      p
+swing                     19.627   -5.296    51.109  0.133
+gov_copartisan             4.121   -8.262    18.174  0.532
+state_won_by_pres_party   -2.847  -14.002     9.756  0.643
+sen_on_fema_committee     18.138   -0.794    40.682  0.061
+pres_election_year        10.400   -3.060    25.728  0.136
+log_dmg                   14.264    9.936    18.763  0.000
+noaa_zero                807.162  393.930  1566.112  0.000
+log_deaths                66.029   49.443    84.455  0.000
+log_counties             -16.587  -23.801    -8.689  0.000
+log_pop                  -51.699  -92.183   198.454  0.434
+
+MATURE (decided ≥2 years before cut), n=1252:
+                              pct   pct_lo    pct_hi      p
+swing                     -17.289  -63.522    87.542  0.650
+gov_copartisan             36.473   11.612    66.873  0.002
+state_won_by_pres_party    -6.136  -19.968    10.086  0.436
+sen_on_fema_committee      35.577    0.530    82.842  0.046
+pres_election_year         45.311   22.509    72.358  0.000
+log_dmg                    18.306   11.155    25.918  0.000
+noaa_zero                1606.169  360.690  6218.813  0.000
+log_deaths                 96.385   79.345   115.044  0.000
+log_counties              -33.897  -44.192   -21.703  0.000
+log_pop                   -36.453  -88.543   252.459  0.604
+
+BY ADMINISTRATION (region + hazard FE), political effects (% difference in PA $):
+admin                    Clinton  Bush 43  Obama  Trump I  Biden  Trump II
+index                                                                     
+gov_copartisan              -5.6      0.2   80.0    -28.1   94.3     -37.9
+pres_election_year          52.6    -20.7   60.9     25.9   11.0       NaN
+sen_on_fema_committee       24.0      5.2   73.4     52.2   32.3      47.5
+state_won_by_pres_party    -37.9      1.3   -7.2     -9.4   22.7     -44.2
+swing                      107.8      5.7   -2.0     19.3   -0.6     213.4
+n: {'Clinton': 75, 'Bush 43': 342, 'Obama': 435, 'Trump I': 192, 'Biden': 216, 'Trump II': 66}
+political tests by administration: 29; p<0.05: 5 (~1.5 expected by chance)
+                         admin                              label     pct      p  p_holm   q_bh
+gov_copartisan           Obama      Governor in president's party  79.958  0.000   0.002  0.002
+sen_on_fema_committee    Obama        Senator on a FEMA committee  73.381  0.019   0.505  0.141
+pres_election_year       Obama         Presidential election year  60.853  0.003   0.072  0.026
+gov_copartisan           Biden      Governor in president's party  94.325  0.000   0.010  0.005
+state_won_by_pres_party  Biden  State voted for president's party  22.730  0.031   0.786  0.182
+
+FRAGILITY of estimates surviving BH (drop the administration's k largest PA declarations):
+   admin                 var                          label     pct   q_bh  k_to_lose_significance  pct_at_k  p_at_k                                                                     largest_events
+0  Obama      gov_copartisan  Governor in president's party  79.958  0.002                       1    26.511   0.068                                                          NY Hurricane Sandy (2012)
+1  Obama  pres_election_year     Presidential election year  60.853  0.026                       2    30.568   0.106                               NY Hurricane Sandy (2012); NJ Hurricane Sandy (2012)
+2  Biden      gov_copartisan  Governor in president's party  94.325  0.005                       3    34.447   0.328  LA Hurricane Ida (2021); FL Hurricane Ian (2022); NC Tropical Storm Helene (2024)

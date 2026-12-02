@@ -67,3 +67,11 @@ def test_appeal_links_point_to_later_approvals(p):
     assert (tgt.decision_date.values >= d.decision_date.values).all()
     gap = (pd.Series(tgt.incident_begin.values) - pd.Series(d.incident_begin.values)).dt.days.abs()
     assert gap.max() <= rq.APPEAL_WINDOW_DAYS
+
+
+def test_manmade_fires_are_not_natural_hazards():
+    if not rq.OUT.exists():
+        pytest.skip("run make build first")
+    d = pd.read_parquet(rq.OUT)
+    sept11 = d[d.incident_name.str.contains("FIRES AND EXPLOSIONS", case=False, na=False)]
+    assert len(sept11) >= 3 and (sept11.hazard_group == "other").all()

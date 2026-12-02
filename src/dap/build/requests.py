@@ -138,6 +138,10 @@ def build() -> pd.DataFrame:
         raise ValueError("request_number appears in both approvals and denials")
 
     p["hazard_group"] = p.incident_type.map(HAZARD_GROUP).fillna("other")
+    # FEMA codes some man-made events as "Fire" (the 2001 terrorist attacks, plant and pipeline explosions);
+    # they are not natural hazards and NOAA does not record them.
+    manmade_fire = (p.incident_type == "Fire") & p.incident_name.str.contains("EXPLOSION", case=False, na=False)
+    p.loc[manmade_fire, "hazard_group"] = "other"
     p["covid"] = (p.incident_type == "Biological") & p.decision_date.dt.year.between(2020, 2023)
     p["state_or_dc"] = p.state.isin(STATES_DC)
     p["approved"] = (p.outcome == "approved").astype(int)

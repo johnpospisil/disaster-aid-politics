@@ -1,39 +1,39 @@
-POOLED logit (state + hazard + admin FE), n=1926 of 1956 (dropped FE levels with no variation: {'state': ['DC', 'NV'], 'hazard_group': ['drought']}), pseudo-R2=0.169, approval 85.1%
+POOLED logit (state + hazard + admin FE), n=1924 of 1954 (dropped FE levels with no variation: {'state': ['DC', 'NV'], 'hazard_group': ['drought']}), pseudo-R2=0.168, approval 85.1%
                                                            label  ame_pp  ci_lo_pp  ci_hi_pp      p
-swing                               Swing state (margin < 5 pts)  -5.196   -12.177     1.784  0.145
-gov_copartisan                     Governor in president's party   3.414     0.031     6.797  0.048
-state_won_by_pres_party        State voted for president's party   1.799    -2.037     5.635  0.358
-sen_on_fema_committee                Senator on a FEMA committee   0.057    -5.453     5.567  0.984
-pres_election_year                    Presidential election year  -1.644    -5.242     1.955  0.371
-log_dmg_ratio            log(1 + NOAA damage/capita ÷ threshold)   6.708     5.016     8.400  0.000
-noaa_zero                                       NOAA damage = $0   6.271     2.135    10.408  0.003
-log_deaths                                       log(1 + deaths)   5.290     2.671     7.908  0.000
-log_counties                               log(1 + counties hit)  -0.764    -2.532     1.003  0.397
+swing                               Swing state (margin < 5 pts)  -5.167   -12.155     1.821  0.147
+gov_copartisan                     Governor in president's party   3.286    -0.093     6.666  0.057
+state_won_by_pres_party        State voted for president's party   1.966    -1.815     5.747  0.308
+sen_on_fema_committee                Senator on a FEMA committee   0.079    -5.435     5.592  0.978
+pres_election_year                    Presidential election year  -1.629    -5.256     1.998  0.379
+log_dmg_ratio            log(1 + NOAA damage/capita ÷ threshold)   6.693     5.000     8.386  0.000
+noaa_zero                                       NOAA damage = $0   6.025     1.852    10.199  0.005
+log_deaths                                       log(1 + deaths)   5.240     2.645     7.836  0.000
+log_counties                               log(1 + counties hit)  -0.775    -2.545     0.995  0.391
 
 LPM (same FE):
                          ame_pp  ci_lo_pp  ci_hi_pp      p
-swing                    -5.730   -12.437     0.977  0.094
-gov_copartisan            3.198     0.317     6.079  0.030
-state_won_by_pres_party   2.002    -2.095     6.099  0.338
-sen_on_fema_committee    -0.345    -5.916     5.227  0.904
-pres_election_year       -1.386    -4.764     1.992  0.421
-log_dmg_ratio             4.205     3.135     5.276  0.000
-noaa_zero                 5.698    -0.323    11.720  0.064
-log_deaths                3.800     1.541     6.060  0.001
-log_counties             -0.558    -2.458     1.343  0.565
+swing                    -5.659   -12.385     1.067  0.099
+gov_copartisan            3.038     0.155     5.922  0.039
+state_won_by_pres_party   2.212    -1.807     6.232  0.281
+sen_on_fema_committee    -0.336    -5.923     5.251  0.906
+pres_election_year       -1.387    -4.790     2.015  0.424
+log_dmg_ratio             4.195     3.126     5.265  0.000
+noaa_zero                 5.360    -0.693    11.413  0.083
+log_deaths                3.757     1.543     5.972  0.001
+log_counties             -0.584    -2.498     1.329  0.549
 
 BY ADMINISTRATION (region + hazard FE), political AMEs (pp):
 admin                    Clinton  Bush 43  Obama  Trump I  Biden  Trump II
 index                                                                     
-gov_copartisan               5.9     -4.6    4.6      8.3    4.2       5.4
-pres_election_year          -0.5      2.4   -3.3    -17.4   -2.5       NaN
-sen_on_fema_committee       -4.9      0.7   -0.8     17.3    0.9     -11.4
-state_won_by_pres_party     12.3     11.8    1.9     -8.6    3.1      27.6
-swing                        0.6      0.5  -19.4      5.5  -22.9       3.6
-n: {'Clinton': 312, 'Bush 43': 501, 'Obama': 518, 'Trump I': 210, 'Biden': 265, 'Trump II': 99}
+gov_copartisan               5.9     -4.6    4.4      8.3    4.2       5.4
+pres_election_year          -0.5      2.5   -3.4    -17.4   -2.5       NaN
+sen_on_fema_committee       -4.9      0.8   -0.8     17.3    0.9     -11.4
+state_won_by_pres_party     12.3     11.8    2.1     -8.6    3.1      27.6
+swing                        0.6      0.4  -19.5      5.5  -22.9       3.6
+n: {'Clinton': 312, 'Bush 43': 500, 'Obama': 517, 'Trump I': 210, 'Biden': 265, 'Trump II': 99}
 political tests by administration: 29; p<0.05: 4 (~1.5 expected by chance)
                            admin                              label  ame_pp      p  p_holm   q_bh
-state_won_by_pres_party  Clinton  State voted for president's party  12.348  0.011   0.315  0.255
-swing                      Obama       Swing state (margin < 5 pts) -19.389  0.018   0.492  0.255
-pres_election_year       Trump I         Presidential election year -17.412  0.048   1.000  0.291
-swing                      Biden       Swing state (margin < 5 pts) -22.927  0.031   0.836  0.291
+state_won_by_pres_party  Clinton  State voted for president's party  12.348  0.011   0.315  0.242
+swing                      Obama       Swing state (margin < 5 pts) -19.464  0.017   0.468  0.242
+pres_election_year       Trump I         Presidential election year -17.412  0.048   1.000  0.295
+swing                      Biden       Swing state (margin < 5 pts) -22.927  0.031   0.836  0.295

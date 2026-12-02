@@ -1,0 +1,4 @@
+admin,var,label,pct,q_bh,k_to_lose_significance,pct_at_k,p_at_k,largest_events
+Obama,gov_copartisan,Governor in president's party,79.95847091746036,0.0022159735488035616,1,26.511072273741714,0.06833177403707663,NY Hurricane Sandy (2012)
+Obama,pres_election_year,Presidential election year,60.852716299857704,0.02589367701090187,2,30.56827757564222,0.1057336195092805,NY Hurricane Sandy (2012); NJ Hurricane Sandy (2012)
+Biden,gov_copartisan,Governor in president's party,94.32476113092014,0.005032447441012385,3,34.446855337090696,0.3281338840663639,LA Hurricane Ida (2021); FL Hurricane Ian (2022); NC Tropical Storm Helene (2024)

@@ -396,16 +396,85 @@ def fig_hero_approval_curves() -> list:
     fig.text(0.06, 0.925, "Predicted approval of major-disaster requests, 1996–2026, from a logit with state, hazard "
              "and administration fixed effects (lines, 95% bands); circles are raw approval rates by damage bin "
              "(size = requests)", fontsize=9.5, color=theme.TEXT_2)
-    theme.source(fig, "Predictions average over all 1,926 modelled requests with the political variable set to each value. "
+    theme.source(fig, f"Predictions average over all {int(m.nobs):,} modelled requests with the political variable set to each value. "
                       "Bands: 1,000 draws from the state-clustered covariance. Sources: OpenFEMA, NOAA Storm Events, "
                       "Census, MEDSL, CSPP/Wikidata. Associations, not causal effects.")
     fig.subplots_adjust(left=0.07, right=0.98, top=0.82, bottom=0.2)
     return theme.save(fig, "hero_approval_curves")
 
 
+def fig_aid_ppml() -> list:
+    """P15: political associations with PA dollars (PPML), pooled variants and by administration."""
+    from dap.models import aid_ppml as pp
+    res = pp.run()
+    by = res["by_admin"]
+    vars_ = pp.POLITICAL
+    pooled_rows = [("Pooled PPML", res["pooled"], res["pooled"].attrs["n"]),
+                   (f"…without {pp.TRIM_TOP} largest", res["trim"], int(res["trim"].n.iloc[0])),
+                   ("…equal weight (log OLS)", res["log_ols"], int(res["log_ols"].n.iloc[0]))]
+    rows = [r[0] for r in pooled_rows] + ap.ADMINS
+    lo_x, hi_x = 0.25, 4
+    theme.apply()
+    fig, axes = plt.subplots(1, len(vars_), figsize=(13, 6), sharey=True, gridspec_kw={"wspace": 0.12})
+    y = np.arange(len(rows))[::-1].astype(float)
+    y[len(pooled_rows):] -= 0.5
+    for ax, v in zip(axes, vars_, strict=True):
+        for yi, r in zip(y, rows, strict=True):
+            if r in ap.ADMINS:
+                t = by[(by.admin == r) & (by.index == v)]
+                if t.empty:
+                    ax.text(1, yi, "n/a", ha="center", va="center", fontsize=8, color=theme.TEXT_2)
+                    continue
+                t, col, ms = t.iloc[0], theme.SERIES[0], 6
+            else:
+                t = next(x[1] for x in pooled_rows if x[0] == r).loc[v]
+                col, ms = theme.TEXT, 7 if r == "Pooled PPML" else 6
+            lo, hi, pt = 1 + t.pct_lo / 100, 1 + t.pct_hi / 100, 1 + t.pct / 100
+            ax.hlines(yi, max(lo, lo_x), min(hi, hi_x), color=col, lw=2, alpha=0.5)
+            for edge, cond, mk in ((lo_x, lo < lo_x, "<"), (hi_x, hi > hi_x, ">")):
+                if cond:
+                    ax.plot(edge, yi, mk, color=col, ms=5, alpha=0.7, clip_on=False)
+            if lo_x <= pt <= hi_x:
+                hollow = r == "…equal weight (log OLS)"
+                ax.plot(pt, yi, "o", ms=ms, color=col, mec=col if hollow else theme.SURFACE, mew=1.5,
+                        mfc=theme.SURFACE if hollow else col)
+        ax.set_xscale("log")
+        ax.set_xlim(lo_x, hi_x)
+        ax.set_xticks([0.5, 1, 2], ["−50%", "0", "+100%"])
+        ax.minorticks_off()
+        ax.axvline(1, color=theme.TEXT_2, lw=1)
+        ax.axhline(y[len(pooled_rows) - 1] - 0.75, color=theme.GRID, lw=1)
+        ax.grid(axis="x", color=theme.GRID)
+        ax.grid(axis="y", visible=False)
+        ax.set_title(ap.LABELS[v].replace(" (margin < 5 pts)", "\n(margin < 5 pts)").replace(
+            "Governor in president's party", "Governor in\npresident's party").replace(
+            "State voted for president's party", "State voted for\npresident's party").replace(
+            "Senator on a FEMA committee", "Senator on a\nFEMA committee").replace(
+            "Presidential election year", "Presidential\nelection year"), fontsize=10, loc="center", pad=6)
+    n = by.groupby("admin").n.first()
+    axes[0].set_yticks(y, [f"{r} (n={k:,})" for r, _, k in pooled_rows] + [f"{a} (n={n[a]})" for a in ap.ADMINS])
+    fig.supxlabel("Difference in expected PA dollars, % (95% CI, clustered by state; log scale)",
+                  fontsize=10, color=theme.TEXT_2, y=0.1)
+    fig.suptitle("The political gaps in aid dollars rest on a handful of catastrophes",
+                 x=0.06, ha="left", fontsize=13, fontweight="bold", y=0.99)
+    fig.text(0.06, 0.915, "PPML of federal Public Assistance obligations (2025 $) for approved major disasters, "
+             "requested 1999–2026. Pooled: state, hazard and administration fixed effects; "
+             "by administration: FEMA-region and hazard fixed effects", fontsize=9.5, color=theme.TEXT_2)
+    fr = res["fragility"]
+    survivors = "; ".join(f"{r.admin}, {r.label.lower()}" for r in fr.itertuples())
+    ks = f"{int(fr.k_to_lose_significance.min())}–{int(fr.k_to_lose_significance.max())}"
+    theme.source(fig, "Controls: log NOAA damage, $0-damage flag, deaths, counties hit, state population. PPML weights "
+                      "declarations by dollars, and the largest 1% hold half of all PA; hollow dots weight each "
+                      f"declaration equally.\n{len(fr)} of 29 administration estimates survive Benjamini–Hochberg "
+                      f"correction ({survivors});\neach loses significance when that administration's {ks} largest "
+                      "events are dropped. Associations, not causal effects.")
+    fig.subplots_adjust(left=0.16, right=0.98, top=0.8, bottom=0.22)
+    return theme.save(fig, "p15_aid_ppml")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
        fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
-       fig_hero_approval_curves]
+       fig_hero_approval_curves, fig_aid_ppml]
 
 if __name__ == "__main__":
     for f in ALL:
