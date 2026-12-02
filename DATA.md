@@ -70,4 +70,21 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
 
 ## Matching rules
 
-_To be written in P05 (request panel) and P09 (damage linkage)._
+### Request panel (P05): `data/interim/requests.parquet`, built by `make build` / `python -m dap.build.requests`
+**Unit:** one row per request for a Major Disaster (DR) or Emergency (EM) declaration, keyed by FEMA's `declarationRequestNumber`. That gives **4,914 requests: 3,611 approved (2,950 DR, 661 EM) and 1,303 denied (881 DR, 422 EM).**
+
+| Rule | Detail |
+|---|---|
+| Approvals | From Disaster Declarations Summaries, collapsed from declaration × area to one row per `disasterNumber`. Request number, request date, incident ID and declaration date are the same on every row of a disaster (checked). `n_designated_areas` and `n_counties` count the area rows. |
+| Denials | From Declaration Denials, one row per turndown. The decision date is `requestStatusDate`; the incident start is `requestedIncidentBeginDate` (falling back to `incidentBeginDate`). |
+| Combining | The two are stacked. No request number or incident ID appears in both, which the code checks. |
+| Excluded | Fire Management (FM) grants, which follow a separate process and have no denial records. FemaWeb's 5 extra DRs are pre-1980 Micronesia typhoons (its state code "FM"), missing from the Summaries and irrelevant here. |
+| Programs | `prog_ih/ia/pa/hm` record what was **declared** for approvals and what was **requested** for denials, so they are not directly comparable. |
+| Hazard groups | 29 raw incident types are grouped into severe_storm, flood, tropical, winter, fire, drought, geologic, biological and other (under 5% "other"). `covid` = Biological, decided 2020–23. |
+| Timing | `decision_days` = decision date − request date. `timing_valid` requires a request year ≥ 1980 (earlier request dates are copies of the decision date) and a lag ≥ 0. That gives 3,566 valid rows. |
+| Flags | `flag_bad_request_date` (2 rows: MO request 37, 2000, which has no request date; KS denial 99067, dated year 0999). `flag_negative_lag` (11 rows, mostly −1 to −10 days; two look like year typos: VT 89037 at −353 and AZ 3057 at −520). Both are excluded from timing analyses only. |
+| Same-event later approval | `later_approved_request` links a denial to a later approval with the same state and hazard group, an incident start within **7 days**, and a decision on or after the denial. This catches successful appeals and requests denied as one type but approved as the other (e.g. FL Hurricane Gustav 2008: EM denied, DR approved). There are 34 links, 15 since 1996. A 120-day window gave 152 links, mostly separate storms, so it was rejected. FEMA does not publish appeal links, so this is a heuristic. |
+| Scope variables | `state_or_dc` (50 states + DC, vs. territories) and `tribal`. The headline approval rate (DR requests, states + DC, non-tribal, requested 1980 or later) is **80.6%** (n = 2,673). |
+
+### Damage linkage (P09)
+_To be written in P09._
