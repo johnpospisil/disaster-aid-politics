@@ -343,8 +343,69 @@ def fig_approval_ame() -> list:
     return theme.save(fig, "p13_approval_ame")
 
 
+def fig_hero_approval_curves() -> list:
+    """P14 (hero v1): predicted approval vs damage for swing / non-swing states and co-partisan governors."""
+    w = ap.sample()
+    m, used, _ = ap.fit_logit(w, ["state", "hazard_group", "admin"])
+    ratios = np.r_[0, np.geomspace(0.01, 300, 60)]
+    edges = np.array([0, 1e-9, 0.1, 0.3, 1, 3, 10, 30, 100, np.inf])
+    panels = [("swing", "Swing state (previous presidential margin < 5 pts)", "Not swing", "Swing"),
+              ("gov_copartisan", "Governor in the president's party", "Other party / independent", "Same party")]
+    curves = pd.concat([ap.predicted_curves(m, used, v, ratios) for v, *_ in panels])
+    obs = pd.concat([ap.observed_bins(used, v, edges) for v, *_ in panels])
+    curves.to_csv(ap.TABLES / "p14_hero_curves.csv", index=False)
+    obs.to_csv(ap.TABLES / "p14_hero_observed_bins.csv", index=False)
+    pooled = ap.ame_table(m, ap.POLITICAL)
+
+    theme.apply()
+    fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.6), sharey=True, gridspec_kw={"wspace": 0.08})
+    cols = {0: theme.SERIES[0], 1: theme.SERIES[1]}
+    halo = [pe.withStroke(linewidth=3, foreground=theme.SURFACE)]
+    for ax, (v, ttl, lab0, lab1) in zip(axes, panels, strict=True):
+        c = curves[curves["var"] == v]
+        o = obs[obs["var"] == v]
+        for g, lab in ((0, lab0), (1, lab1)):
+            cg = c[(c.group == g) & (c.ratio > 0)]
+            ax.fill_between(cg.ratio, cg.lo * 100, cg.hi * 100, color=cols[g], alpha=0.15, lw=0)
+            ax.plot(cg.ratio, cg.p * 100, color=cols[g], lw=2, label=lab)
+            z = c[(c.group == g) & (c.ratio == 0)].iloc[0]
+            xz = 0.0035 * (1.35 if g else 1 / 1.35)
+            ax.vlines(xz, z.lo * 100, z.hi * 100, color=cols[g], lw=2, alpha=0.5)
+            ax.plot(xz, z.p * 100, "o", color=cols[g], ms=7, mec=theme.SURFACE, mew=1.5)
+            og = o[(o.group == g) & (o.n >= 10) & (o.ratio > 0)]
+            ax.scatter(og.ratio, og.rate * 100, s=og.n.clip(upper=300) / 3 + 10, facecolor="none",
+                       edgecolor=cols[g], lw=1, alpha=0.8, zorder=3)
+        ax.set_xscale("log")
+        ax.set_xlim(0.002, 400)
+        ax.set_ylim(40, 101)
+        ax.axvline(1, color=theme.TEXT_2, lw=1, ls=(0, (3, 3)))
+        ax.text(1.1, 42, "damage = FEMA\nper-capita indicator", fontsize=8, color=theme.TEXT_2, va="bottom")
+        ax.axvline(0.0075, color=theme.GRID, lw=1)
+        ax.set_xticks([0.0035, 0.01, 0.1, 1, 10, 100], ["NOAA\n$0", "0.01×", "0.1×", "1×", "10×", "100×"])
+        ax.grid(axis="x", visible=False)
+        ame = pooled.loc[v]
+        ax.set_title(ttl, fontsize=11, loc="left", pad=8)
+        ax.text(0.02, 0.97, f"Average gap (orange − blue): {ame.ame_pp:+.1f} pts (95% CI {ame.ci_lo_pp:+.1f} to {ame.ci_hi_pp:+.1f})",
+                transform=ax.transAxes, fontsize=9, color=theme.TEXT, va="top", path_effects=halo)
+        ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.16), fontsize=9, handlelength=1.5)
+        ax.set_xlabel("NOAA damage per capita ÷ FEMA statewide per-capita indicator (log scale)", fontsize=9)
+    axes[0].yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    axes[0].set_ylabel("Predicted probability of approval")
+    fig.suptitle("Damage moves approval far more than either political variable; the political gaps are a few points",
+                 x=0.06, ha="left", fontsize=13, fontweight="bold", y=1.0)
+    fig.text(0.06, 0.925, "Predicted approval of major-disaster requests, 1996–2026, from a logit with state, hazard "
+             "and administration fixed effects (lines, 95% bands); circles are raw approval rates by damage bin "
+             "(size = requests)", fontsize=9.5, color=theme.TEXT_2)
+    theme.source(fig, "Predictions average over all 1,926 modelled requests with the political variable set to each value. "
+                      "Bands: 1,000 draws from the state-clustered covariance. Sources: OpenFEMA, NOAA Storm Events, "
+                      "Census, MEDSL, CSPP/Wikidata. Associations, not causal effects.")
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.82, bottom=0.2)
+    return theme.save(fig, "hero_approval_curves")
+
+
 ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year, fig_damage_linkage,
-       fig_declarations_election_years, fig_admin_comparison, fig_approval_ame]
+       fig_declarations_election_years, fig_admin_comparison, fig_approval_ame,
+       fig_hero_approval_curves]
 
 if __name__ == "__main__":
     for f in ALL:

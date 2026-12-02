@@ -56,3 +56,18 @@ def test_by_admin_multiple_testing(res):
     assert len(pol) == 29          # 5 variables x 6 administrations, minus election year under Trump II
     assert (pol.p_holm >= pol.p).all() and (pol.q_bh >= pol.p).all()
     assert (pol.q_bh > 0.05).all()  # nothing survives FDR correction
+
+
+@needs
+def test_predicted_curves_rise_with_damage_and_match_ame_sign():
+    w = ap.sample()
+    m, used, _ = ap.fit_logit(w, ["state", "hazard_group", "admin"])
+    r = np.array([0.01, 0.1, 1, 10, 100])
+    for v, sign in [("swing", -1), ("gov_copartisan", 1)]:
+        c = ap.predicted_curves(m, used, v, r, draws=200)
+        for g in (0, 1):
+            p = c[c.group == g].p.to_numpy()
+            assert (np.diff(p) > 0).all()
+        assert ((c.lo <= c.p) & (c.p <= c.hi)).all()
+        gap = c[c.group == 1].p.to_numpy() - c[c.group == 0].p.to_numpy()
+        assert (np.sign(gap) == sign).all()

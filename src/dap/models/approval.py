@@ -144,6 +144,46 @@ def run(d: pd.DataFrame | None = None) -> dict[str, pd.DataFrame]:
     return out
 
 
+def predicted_curves(m, used: pd.DataFrame, var: str, ratios: np.ndarray, draws: int = 1000,
+                     seed: int = 28) -> pd.DataFrame:
+    """Average predicted approval probability as damage varies, with `var` set to 0 and to 1 for everyone.
+
+    For each damage ratio r (NOAA damage per capita ÷ FEMA threshold) every request in the estimation sample
+    gets log_dmg_ratio = log(1 + r), noaa_zero = (r == 0) and `var` = 0 or 1; all other covariates and fixed
+    effects keep their observed values, and the predicted probabilities are averaged. 95% bands come from
+    `draws` parameter draws from the clustered covariance matrix (percentile intervals).
+    """
+    from patsy import dmatrix
+
+    rng = np.random.default_rng(seed)
+    beta = rng.multivariate_normal(m.params.to_numpy(), m.cov_params().to_numpy(), size=draws).T
+    beta = np.column_stack([m.params.to_numpy(), beta])          # column 0 = point estimate
+    rhs = m.model.formula.split("~", 1)[1]
+    rows = []
+    for g in (0, 1):
+        for r in ratios:
+            x = used.copy()
+            x["log_dmg_ratio"] = np.log1p(r)
+            x["noaa_zero"] = int(r == 0)
+            x[var] = float(g)
+            X = dmatrix(rhs, x, return_type="dataframe")
+            if list(X.columns) != list(m.params.index):
+                raise ValueError("design matrix does not match the fitted model")
+            p = 1 / (1 + np.exp(-(X.to_numpy() @ beta)))
+            avg = p.mean(axis=0)
+            rows.append({"var": var, "group": g, "ratio": r, "p": avg[0],
+                         "lo": np.quantile(avg[1:], 0.025), "hi": np.quantile(avg[1:], 0.975)})
+    return pd.DataFrame(rows)
+
+
+def observed_bins(used: pd.DataFrame, var: str, edges: np.ndarray) -> pd.DataFrame:
+    """Raw approval rate by damage-ratio bin and group (context points for the hero chart)."""
+    x = used.assign(bin=pd.cut(used.noaa_ratio_to_threshold, edges, include_lowest=True))
+    g = x.groupby([var, "bin"], observed=True).agg(rate=("approved", "mean"), n=("approved", "size"),
+                                                    ratio=("noaa_ratio_to_threshold", "median")).reset_index()
+    return g.rename(columns={var: "group"}).assign(var=var)
+
+
 def summarize(res: dict[str, pd.DataFrame]) -> str:
     p = res["pooled"]
     a = p.attrs
