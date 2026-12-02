@@ -15,7 +15,11 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 | FEMA per-capita impact indicators | Federal Register (notices + 1999 rule), built by `scripts/build_pc_thresholds.py` → [data/reference/pc_thresholds.csv](data/reference/pc_thresholds.csv) | 2026-12-01 | statewide FY1986–FY2027; countywide FY2002–FY2027 | 68 | Every row cites its FR notice (citation, doc number, URL) |
 | CPI-U (annual average) | BLS CUUR0000SA0 via FRED `CPIAUCNS` → [data/reference/cpi_u.csv](data/reference/cpi_u.csv) | 2026-12-01 | 1970–2026 | 57 | 2025 = 11 months (Oct 2025 not published); 2026 = Jan–Oct |
 | Census population (county & state, July 1) | Census PEP: e8089co.txt (1980s), 99c8_00.txt (1990s), co-est00int-tot.csv (2000s), cc-est2020int-agesex-SS.csv (2010s), co-est2025-alldata.csv (V2025) → `data/interim/population_{county,state}.parquet` | 2026-12-02 | 1980–2025 (+2026 carried forward) | 147,688 county-years (3,141–3,144 counties/yr); 2,397 state-years | State = sum of counties; matches Census state rows exactly |
-| Elections / governors / Senate | _P10_ | | | | |
+| Presidential results by state | MEDSL U.S. President 1976–2024 (Harvard Dataverse doi:10.7910/DVN/42MVDX, v10.1, file 1976-2024-president.csv) → `data/interim/pres_margins.parquet` | 2026-12-02 | 1976–2024 | 663 (51 × 13) | CC0 |
+| Presidents | [data/reference/presidents.csv](data/reference/presidents.csv) (whitehouse.gov) | 2026-12-02 | 1977–2029 | 9 terms | hand-curated |
+| Governors | CSPP v2.6 `govparty_c` (1980–2011, ippsr.msu.edu) + Wikidata P39/P102 (2012–2026) + [overrides](data/reference/governor_party_overrides.csv) → `data/interim/governors.parquet` | 2026-12-02 | 1980–2026 | 1,740 intervals | DC = mayor (D) |
+| Senate delegations | Voteview HSall_members.csv → `data/interim/senate_delegation.parquet` | 2026-12-02 | 96th–119th Congress | 1,200 | |
+| Senate committee seats | Stewart & Woon senate_assignments_103-115-3.xls (103rd–115th) + unitedstates/congress-legislators committee-membership-current.yaml snapshots (116th–119th) → `data/interim/senate_committees.parquet` | 2026-12-02 | 103rd–119th (1993–2026) | 850 (50 × 17) | |
 
 ## P02 access-check findings (2026-12-01)
 
@@ -82,6 +86,25 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
   - **From 2020, Connecticut's 9 planning regions (09110–09190) replace its 8 counties (09001–09015).** NOAA and FEMA may still use the old county codes, which P09 must handle (for example with a crosswalk, or by working at state level for CT).
   - Other changes: Alaska boroughs, Virginia independent cities (e.g. Bedford city merged 2013), and Broomfield CO (08014, 2001).
   - Use the county FIPS valid for each year and aggregate to state where needed. All main models work at state level.
+
+### Political data (P10, 2026-12-02)
+Run `python -m dap.ingest.elections` (`src/dap/ingest/elections.py`).
+- **Presidential margins:** `margin_dr` = (D − R) ÷ total votes × 100 for each state and election year from 1976 to 2024. Each nominee's votes are summed across all ballot lines; in New York, fusion lines such as Working Families and Conservative are listed as "OTHER" in MEDSL. Checked against known results: FL 2000 −0.01 (Bush by 537 votes), PA 2020 +1.16, GA 2020 +0.24, WI 2016 −0.76, PA 2024 −1.71.
+- **Governors:**
+  - **1980–2011: Correlates of State Policy** (Jordan & Grossmann, MSU IPPSR, v2.6, `govparty_c`: 1 = D, 0 = R, 0.5 = independent). It gives **one value per calendar year, coded to the governor who held office for most of the year**. Mid-year changes are therefore approximate. For example, AL 1993 is coded D because Hunt (R) was removed in April and Folsom (D) took over.
+  - **2012–2026: Wikidata** office-holder statements for "Governor of <State>". Each governor serves until the next one's start date, and party is taken from their dated party statements on the date in question.
+  - **Wikidata is unreliable before 2012:** it lists Amy Klobuchar as a Minnesota governor and "Robert Ritchie" as Florida's governor in 1993. That is why CSPP is used before 2012.
+  - **Two party switches are corrected** with cited overrides in `data/reference/governor_party_overrides.csv`: Lincoln Chafee (RI) was independent until 2013-05-30 and a Democrat after, and Jim Justice (WV) switched from Democrat to Republican on 2017-08-03.
+  - **DC** has a mayor rather than a governor, and every mayor has been a Democrat since 1975.
+  - Tests check that **every state has exactly one governor on every day from 1980 to 2026**, and that the national R/D/I counts match published tallies for each February 2012–2026 and for 1981, 1995, 2001, 2009 and 2011.
+  - `governor_party_on(gov, state, date)` looks up the party in office for each request.
+- **Senate delegations (Voteview):** the number of D, R and other senators per state per Congress (96th–119th). Anyone who served during a Congress is counted, so replacements can push a state above 2.
+- **Senate committees:**
+  - The flags `sen_on_approps`, `sen_on_hsgac` and `sen_on_epw` mean at least one of the state's senators served on Appropriations, (Homeland Security and) Governmental Affairs, or Environment and Public Works during that Congress. HSGAC/Governmental Affairs oversees FEMA, EPW has jurisdiction over the Stafford Act, and Appropriations funds the Disaster Relief Fund.
+  - 103rd–115th Congresses come from the Stewart & Woon assignments, codes 306/344/332. Codes 321 and 380 each appear once under these committee names but otherwise belong to Commerce and Rules, so they are excluded.
+  - 116th–119th come from congress-legislators snapshots as of about June of each Congress's first year (commits 2579cea0, 0d87f6bb, 75d8966f, 6ac17cb6), so mid-Congress changes are missed.
+  - **Before the 103rd Congress (pre-1993) there are no committee data,** which is outside the main window anyway.
+  - Each Congress has about 27–30 states on Appropriations, 13–18 on HSGAC and 17–21 on EPW, consistent across both sources.
 
 ### FEMA per-capita impact indicators (P03, 2026-12-01)
 - FEMA uses the **statewide** indicator (44 CFR 206.48(a)(1)) and the **countywide** indicator (for designating areas) as damage benchmarks for Public Assistance. They are published each fall as "Notice of Adjustment of Statewide/Countywide Per Capita **Impact** Indicator". These are different from the "Statewide Per Capita Indicator for Recommending a **Cost Share** Adjustment" notices, which are excluded here.
