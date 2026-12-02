@@ -137,6 +137,23 @@ Run `python -m dap.ingest.elections` (`src/dap/ingest/elections.py`).
 | Same-event later approval | `later_approved_request` links a denial to a later approval with the same state and hazard group, an incident start within **7 days**, and a decision on or after the denial. This catches successful appeals and requests denied as one type but approved as the other (e.g. FL Hurricane Gustav 2008: EM denied, DR approved). There are 34 links, 15 since 1996. A 120-day window gave 152 links, mostly separate storms, so it was rejected. FEMA does not publish appeal links, so this is a heuristic. |
 | Scope variables | `state_or_dc` (50 states + DC, vs. territories) and `tribal`. The headline approval rate (DR requests, states + DC, non-tribal, requested 1980 or later) is **80.6%** (n = 2,673). |
 
+### Analysis table (P11): `data/processed/requests_analysis.parquet`, built by `make build` (requests → damage → politics)
+One row per request (4,914), combining the request panel (P05), damage measures (P09) and the political variables below. The main estimation sample is `request_type == "major_disaster"`, `state_or_dc`, not `tribal`, `request_year >= 1996` (n = 2,052).
+
+| Variable | Definition |
+|---|---|
+| `president`, `admin`, `pres_party` | President in office on the **decision date**, i.e. who decided. Inauguration day goes to the incoming president. `admin` is a short label (Clinton … Trump II). |
+| `admin_changed` | The request was made under one president and decided under the next. There are 12 since 1996, including several Biden-era requests decided (mostly denied) under Trump II in 2025. |
+| `prev_election`, `prev_margin_dr`, `prev_winner` | The state's presidential result in the most recent presidential election before the **request date**, using actual election days. Margin = (D − R) ÷ total votes, in points. |
+| `abs_margin`, `swing3`, `swing5`, `swing10`, `swing` | \|margin\| and flags for under 3, 5 or 10 points. `swing` = `swing5` (the default). 16% of the main sample are swing5 requests, 11% swing3, 34% swing10. |
+| `state_won_by_pres_party` | The state voted for the president's party in that election (an "aligned" or "core" state). |
+| `gov_party`, `gov_copartisan` | Governor's party on the request date (DC: mayor). Co-partisan = same party as the president; independent governors count as not co-partisan. |
+| `pres_election_year`, `midterm_year`, `days_to_next_election` | Calendar year of the decision is a presidential (or midterm) election year. Days from the decision to the next federal general election. |
+| `congress`, `sen_d/sen_r/sen_i`, `sen_copartisan` | Congress in session on the request date. Number of the state's senators in the president's party, with independents counted as Democrats because all of them since 1979 caucused with the Democrats. NaN for DC. |
+| `sen_on_approps`, `sen_on_hsgac`, `sen_on_epw`, `sen_on_fema_committee` | A senator from the state sat on Appropriations, HSGAC, EPW, or any of the three, in that Congress. NaN before the 103rd Congress (1993) and for DC. |
+
+**Raw comparisons, main sample, no controls (not findings):** approval is 80.8% for swing5 states vs. 84.8% for others; 86.7% when the governor is co-partisan vs. 81.9% when not; 85.3% in states won by the president's party vs. 82.5%; and 84.5% in presidential election years vs. 84.0%. P13 adds damage, hazard and state controls.
+
 ### Panel validation (P06)
 **Counts vs. published figures.** [data/reference/fema_published_counts.csv](data/reference/fema_published_counts.csv) holds 31 published benchmarks, each with its source and tolerance, and `tests/test_counts.py` checks them all. They all pass:
 - **FEMA's own table, "Number of Declarations Per Calendar Year since 1998"** (fema.gov, last modified 2008-04-30; read from the UNT End-of-Term web archive): major disaster and emergency counts for calendar 1998–2007. **All 20 cells match exactly.**
