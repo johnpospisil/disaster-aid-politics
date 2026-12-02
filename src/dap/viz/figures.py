@@ -5,6 +5,7 @@ import pandas as pd
 from matplotlib.ticker import StrMethodFormatter
 
 from dap.build import requests as rq
+from dap.ingest import noaa_storms as ns
 from dap.ingest import thresholds as th
 from dap.viz import theme
 
@@ -99,7 +100,51 @@ def fig_requests_per_year() -> list:
     return theme.save(fig, "p06_requests_per_year")
 
 
-ALL = [fig_threshold_real, fig_requests_per_year]
+def fig_noaa_damage_by_year() -> list:
+    """NOAA Storm Events damage per year (2025 $) and the share of events with damage recorded."""
+    d = pd.read_parquet(ns.OUT, columns=["begin_date", "dmg_total_2025", "dmg_property"])
+    y = d.begin_date.dt.year
+    tot = d.groupby(y).dmg_total_2025.sum().div(1e9)
+    pos = d.dmg_property.gt(0).groupby(y).mean().mul(100)
+
+    theme.apply()
+    fig, (ax, ax2) = plt.subplots(2, 1, figsize=(10, 6.4), sharex=True,
+                                  gridspec_kw={"height_ratios": [2.2, 1], "hspace": 0.12})
+    blue = theme.SERIES[0]
+    ax.bar(tot.index, tot.values, width=0.8, color=blue, edgecolor=theme.SURFACE, linewidth=0.6)
+    for a in (ax, ax2):
+        a.set_axisbelow(True)
+        a.axvspan(1979.4, 1995.5, color=theme.GRID, alpha=0.55, lw=0, zorder=0)
+        a.axvline(1995.5, color=theme.NEUTRAL, lw=1, ls=(0, (3, 3)))
+    ax.text(1987.5, 172, "1980–95: only hail, thunderstorm\nwind and tornado recorded", ha="center",
+            va="top", color=theme.TEXT_2, fontsize=8.5)
+    for yr, lab in [(2005, "2005: Katrina,\nRita, Wilma"), (2017, "2017: Harvey,\nIrma, Maria")]:
+        ax.text(yr, tot[yr] + 2, lab, ha="center", va="bottom", color=theme.TEXT, fontsize=8.5)
+    ax.annotate("Jan 2025 Los Angeles\nwildfires recorded at $0", (2025, tot[2025]), xytext=(2027.3, 92), ha="right",
+                fontsize=8.5, color=theme.TEXT,
+                arrowprops={"arrowstyle": "-", "color": theme.NEUTRAL, "lw": 0.8})
+    ax.set_ylim(0, 195)
+    ax.set_ylabel("Damage, $ bn (2025)")
+    ax.yaxis.set_major_formatter(StrMethodFormatter("${x:.0f}"))
+    theme.title(ax, "NOAA damage estimates miss some of the costliest recent disasters",
+                "Property + crop damage in NOAA Storm Events, by year the event began, 2025 dollars")
+
+    ax2.plot(pos.index, pos.values, color=blue, lw=2)
+    ax2.set_ylim(0, 60)
+    ax2.set_yticks([0, 20, 40, 60])
+    ax2.yaxis.set_major_formatter(StrMethodFormatter("{x:.0f}%"))
+    ax2.set_ylabel("Events with\ndamage > $0")
+    ax2.text(1996.3, 56, "1996 on: 48+ event types (floods, hurricanes, winter storms, fire\u2026)",
+             va="top", color=theme.TEXT_2, fontsize=8.5)
+    ax2.set_xlim(1979, 2027.5)
+    ax2.set_xlabel("Year event began")
+    theme.source(fig, "Source: NOAA NCEI Storm Events Database, details files 1980–2026 (newest revisions as of "
+                      "2026-12-02); BLS CPI-U. 2026 is partial.")
+    fig.subplots_adjust(bottom=0.11)
+    return theme.save(fig, "p07_noaa_damage_by_year")
+
+
+ALL = [fig_threshold_real, fig_requests_per_year, fig_noaa_damage_by_year]
 
 if __name__ == "__main__":
     for f in ALL:
