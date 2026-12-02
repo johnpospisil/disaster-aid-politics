@@ -43,6 +43,8 @@ STATES_DC = {
 }
 
 TIMING_START_YEAR = 1980   # request dates before this are copies of the decision date (DATA.md)
+DENIAL_RELIABLE_START = 1980   # first year denial outcomes are used in analyses (P06, DATA.md)
+PROGRAM_FLAGS_START = 1993     # denials record requested programs from here on (>=80% populated)
 APPEAL_WINDOW_DAYS = 7     # incident start dates this close = same event (a wider window linked separate storms)
 
 

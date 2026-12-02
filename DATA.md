@@ -86,5 +86,23 @@ The probe scripts are in [scripts/access_check/](scripts/access_check/). Sample 
 | Same-event later approval | `later_approved_request` links a denial to a later approval with the same state and hazard group, an incident start within **7 days**, and a decision on or after the denial. This catches successful appeals and requests denied as one type but approved as the other (e.g. FL Hurricane Gustav 2008: EM denied, DR approved). There are 34 links, 15 since 1996. A 120-day window gave 152 links, mostly separate storms, so it was rejected. FEMA does not publish appeal links, so this is a heuristic. |
 | Scope variables | `state_or_dc` (50 states + DC, vs. territories) and `tribal`. The headline approval rate (DR requests, states + DC, non-tribal, requested 1980 or later) is **80.6%** (n = 2,673). |
 
+### Panel validation (P06)
+**Counts vs. published figures.** [data/reference/fema_published_counts.csv](data/reference/fema_published_counts.csv) holds 31 published benchmarks, each with its source and tolerance, and `tests/test_counts.py` checks them all. They all pass:
+- **FEMA's own table, "Number of Declarations Per Calendar Year since 1998"** (fema.gov, last modified 2008-04-30; read from the UNT End-of-Term web archive): major disaster and emergency counts for calendar 1998–2007. **All 20 cells match exactly.**
+- **CRS R42702 (2017-08-28)**, period averages and single years, with a 3% or ±3 tolerance: 1953–2016 average 35.7 (CRS 35.8); 1960s 18.4 (18.6); 1990s 46.0 (45.8); 2000–09 56.0 (57.1; earlier CRS editions say 56); 2010–16 60.4 (58.7, the largest gap at +2.9%); emergencies 1974–2016 8.8 (8.8) and 2010–16 10.6 (10.6); 2011 = 99 (CRS 97); 2012 DR+EM = 63 (64). The small differences for recent years likely reflect declarations FEMA added or reclassified after CRS pulled its data in 2017. CRS also counted from fema.gov rather than OpenFEMA.
+- **CRS IF12834 (2024-12-02)**, fiscal-year averages: FY1979–88 24.9 (CRS 25) and FY1988–97 39.1 (CRS 39).
+
+**Denial coverage.** There is no published year-by-year count of denials to check against. The internal checks are:
+- Every year from 1953 has major-disaster denials (5–24 a year since 1980), with no gaps or sudden drop-offs.
+- The denied share for states and DC averages 32% in 1980–95 and 16% in 1996–2026, in line with the rise in approval rates reported in the research literature.
+- Requested-program flags for denials are blank before 1992, 40% filled in 1992, and at least 80% filled from 1993.
+
+**Rules set here** (constants in `src/dap/build/requests.py`):
+- `DENIAL_RELIABLE_START = 1980`: denial outcomes are used from 1980, the same year request dates become usable. Denials from before 1980 exist but are excluded, because their request dates are copies of the decision date and their completeness can't be checked.
+- `PROGRAM_FLAGS_START = 1993`: analyses comparing requested programs for denials start in 1993.
+- The main window, 1996–2026, is inside both.
+
+**Figure:** `reports/figures/p06_requests_per_year.png` shows major-disaster requests per year, approved vs. denied, with the denied share and the coverage cutoffs marked.
+
 ### Damage linkage (P09)
 _To be written in P09._
