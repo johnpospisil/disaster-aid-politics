@@ -4,7 +4,7 @@ import matplotlib.patheffects as pe
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.ticker import StrMethodFormatter
+from matplotlib.ticker import FuncFormatter, StrMethodFormatter
 
 from dap import eda
 from dap.build import damage as dm
@@ -247,11 +247,22 @@ def fig_declarations_election_years() -> list:
     ax.set_xlim(1978.8, 2027.2)
     ax.set_ylim(0, 125)
     ax.set_ylabel("Approved declarations")
-    theme.title(ax, "Election years have run slightly above trend — a raw pattern to test, not a finding",
-                "Major disaster declarations approved per calendar year, 50 states + DC; hatched = COVID-19")
-    theme.source(fig, "Source: OpenFEMA Disaster Declarations Summaries v2. Averages and trend ratios for 1980–2025, "
-                      "COVID declarations excluded; local trend = mean of the surrounding 4 years. 2026 is partial.")
-    fig.subplots_adjust(bottom=0.13)
+    pooled = pd.read_csv(ap.TABLES / "p13_approval_pooled_ame.csv", index_col=0).loc["pres_election_year"]
+    d = eda.load()
+    r = d[(d.request_type == "major_disaster") & d.state_or_dc & ~d.tribal & ~d.covid.astype(bool)
+          & d.request_date.notna()]
+    rq = pd.DataFrame({"non_covid": r.groupby(r.request_date.dt.year).size()}).reindex(range(1980, 2027), fill_value=0)
+    rq["pres_election_year"] = rq.index % 4 == 0
+    req_ratio = eda.election_year_summary(rq).loc[True, "mean_ratio_to_trend"]
+    theme.title(ax, "Election years bring slightly more declarations, but no higher odds of approval",
+                "Major-disaster declarations approved per calendar year, 50 states + DC; hatched = COVID-19")
+    theme.source(fig, theme.minus(
+        "Source: OpenFEMA Disaster Declarations Summaries v2. Averages and trend ratios for 1980–2025, COVID "
+        "declarations excluded;\nlocal trend = mean of the surrounding 4 years. 2026 is partial. With damage held "
+        f"constant (P13 logit, 1996–2026), approval in election\nyears differs by {pooled.ame_pp:+.1f} pts (95% CI "
+        f"{pooled.ci_lo_pp:+.1f} to {pooled.ci_hi_pp:+.1f}). Requests also run {req_ratio:.2f}× local trend in "
+        "election years, so the extra declarations reflect more requests, not easier approval."))
+    fig.subplots_adjust(bottom=0.2)
     return theme.save(fig, "chart3_declarations_election_years")
 
 
@@ -385,7 +396,9 @@ def fig_hero_approval_curves() -> list:
         ax.grid(axis="x", visible=False)
         ame = pooled.loc[v]
         ax.set_title(ttl, fontsize=11, loc="left", pad=8)
-        ax.text(0.02, 0.97, f"Average gap (orange − blue): {ame.ame_pp:+.1f} pts (95% CI {ame.ci_lo_pp:+.1f} to {ame.ci_hi_pp:+.1f})",
+        short = {"swing": "swing − not swing", "gov_copartisan": "same party − other"}[v]
+        ax.text(0.02, 0.97, theme.minus(f"Average gap, {short}:\n{ame.ame_pp:+.1f} pts "
+                                        f"(95% CI {ame.ci_lo_pp:+.1f} to {ame.ci_hi_pp:+.1f})"),
                 transform=ax.transAxes, fontsize=9, color=theme.TEXT, va="top", path_effects=halo)
         ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.16), fontsize=9, handlelength=1.5)
         ax.set_xlabel("NOAA damage per capita ÷ FEMA statewide per-capita indicator (log scale)", fontsize=9)
@@ -396,10 +409,20 @@ def fig_hero_approval_curves() -> list:
     fig.text(0.06, 0.925, "Predicted approval of major-disaster requests, 1996–2026, from a logit with state, hazard "
              "and administration fixed effects (lines, 95% bands); circles are raw approval rates by damage bin "
              "(size = requests)", fontsize=9.5, color=theme.TEXT_2)
-    theme.source(fig, f"Predictions average over all {int(m.nobs):,} modelled requests with the political variable set to each value. "
-                      "Bands: 1,000 draws from the state-clustered covariance. Sources: OpenFEMA, NOAA Storm Events, "
-                      "Census, MEDSL, CSPP/Wikidata. Associations, not causal effects.")
-    fig.subplots_adjust(left=0.07, right=0.98, top=0.82, bottom=0.2)
+    sc_path = ap.TABLES / "p19_spec_curve.csv"
+    robust = ""
+    if sc_path.exists():
+        sc = pd.read_csv(sc_path)
+        g = sc[(sc.model == "approval") & (sc.term == "gov_copartisan")]
+        sw = sc[(sc.model == "approval") & (sc.term == "swing")]
+        robust = theme.minus(f" Across {len(g)} robustness specifications (chart 6) the co-partisan gap ranges "
+                             f"{g.est.min():+.1f} to {g.est.max():+.1f} pts; the swing gap has p < 0.05 in "
+                             f"{int((sw.p < 0.05).sum())} of {len(sw)}.")
+    theme.source(fig, f"Predictions average over all {int(m.nobs):,} modelled requests with the political variable set "
+                      "to each value. Bands: 1,000 draws from the state-clustered covariance.\n" + robust.strip() +
+                      "\nSources: OpenFEMA, NOAA Storm Events, Census, MEDSL, CSPP/Wikidata. Associations, not causal "
+                      "effects.")
+    fig.subplots_adjust(left=0.07, right=0.98, top=0.82, bottom=0.22)
     return theme.save(fig, "hero_approval_curves")
 
 
@@ -681,8 +704,8 @@ def fig_rd_chart5() -> list:
     right = rdm.fit_curve(w, h, "right", np.array([0.0])).fit.iloc[0] * 100
     ax.annotate("", xy=(0.02, right), xytext=(0.02, left),
                 arrowprops={"arrowstyle": "->", "color": theme.TEXT, "lw": 1.2})
-    ax.text(-0.12, 61, f"jump {main['coef'] * 100:+.1f} pts\nrobust 95% CI\n"
-            f"{main['rb_lo'] * 100:+.1f} to {main['rb_hi'] * 100:+.1f}", ha="right", va="center", fontsize=9,
+    ax.text(-0.12, 61, theme.minus(f"jump {main['coef'] * 100:+.1f} pts\nrobust 95% CI\n"
+                                   f"{main['rb_lo'] * 100:+.1f} to {main['rb_hi'] * 100:+.1f}"), ha="right", va="center", fontsize=9,
             color=theme.TEXT)
     ax.text(-h + 0.08, 51, f"shaded: bandwidth\nused for the fit\n({np.exp(-h):.2f}× to {np.exp(h):.1f}×)",
             fontsize=8, color=theme.TEXT_2, va="bottom")
@@ -810,8 +833,14 @@ def fig_spec_curve() -> list:
             mk = (g.swing_def == "swing5") & (g.damage == "main") & (g["sample"] == "main")
             k = int(np.flatnonzero(mk)[0])
             ax.plot(x[k], g.est[k], "o", ms=10, mfc="none", mec=theme.TEXT, mew=1.6)
-            ax.annotate("Main\nspec", (x[k], g.est[k]), xytext=(0, 14), textcoords="offset points",
-                        ha="center", va="bottom", fontsize=8, color=theme.TEXT)
+            lo_y, hi_y = {"timing": (0.65, 1.45), "ppml": (-80, 160), "approval": (-16, 12)}[model]
+            yv = np.log(g.est[k]) if model == "timing" else g.est[k]
+            frac = (yv - (np.log(lo_y) if model == "timing" else lo_y)) / (
+                (np.log(hi_y) - np.log(lo_y)) if model == "timing" else hi_y - lo_y)
+            up = frac < 0.55
+            ax.annotate("Main\nspec", (x[k], g.est[k]), xytext=(0, 14 if up else -14), textcoords="offset points",
+                        ha="center", va="bottom" if up else "top", fontsize=8, color=theme.TEXT,
+                        path_effects=[pe.withStroke(linewidth=3, foreground=theme.SURFACE)])
             ax.axhline(null, color=theme.TEXT_2, lw=1)
             if model == "timing":
                 ax.set_yscale("log")
@@ -820,10 +849,10 @@ def fig_spec_curve() -> list:
                 ax.set_ylim(0.65, 1.45)
             elif model == "ppml":
                 ax.set_ylim(-80, 160)
-                ax.yaxis.set_major_formatter(StrMethodFormatter("{x:+.0f}%"))
+                ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: "0%" if v == 0 else theme.minus(f"{v:+.0f}%")))
             else:
                 ax.set_ylim(-16, 12)
-                ax.yaxis.set_major_formatter(StrMethodFormatter("{x:+.0f}"))
+                ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: "0" if v == 0 else theme.minus(f"{v:+.0f}")))
             lo_clip = g.lo < ax.get_ylim()[0]
             hi_clip = g.hi > ax.get_ylim()[1]
             ax.plot(x[lo_clip], np.full(lo_clip.sum(), ax.get_ylim()[0]), "v", ms=3.5, color=col, alpha=0.6,
@@ -834,8 +863,9 @@ def fig_spec_curve() -> list:
             ax.set_xticks([1, len(g) // 2, len(g)])
             same = (np.sign(g.est - null) == np.sign(g.est.median() - null)).mean()
             direction = {True: "above", False: "below"}[bool(g.est.median() > null)]
-            ax.text(0.02, 0.96, f"Median {_P19_FMT[model].format(g.est.median())} · {same:.0%} {direction} "
-                    f"{'1' if model == 'timing' else '0'} · {sig.sum()} of {len(g)} with p < 0.05",
+            ax.text(0.02, 0.96, theme.minus(f"Median {_P19_FMT[model].format(g.est.median())} · {same:.0%} "
+                                            f"{direction} {'1' if model == 'timing' else '0'} · {sig.sum()} of "
+                                            f"{len(g)} with p < 0.05"),
                     transform=ax.transAxes, fontsize=8.5, color=theme.TEXT, va="top",
                     path_effects=[pe.withStroke(linewidth=3, foreground=theme.SURFACE)])
             if j == 0:

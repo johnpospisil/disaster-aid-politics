@@ -4,6 +4,7 @@ Categorical hues are assigned in fixed slot order and follow the entity, never i
 For scatter plots and maps, use at most the first three slots (the all-pairs CVD cap).
 """
 
+import re
 from pathlib import Path
 
 import matplotlib as mpl
@@ -30,9 +31,15 @@ def apply() -> None:
         "grid.color": GRID, "grid.linewidth": 0.8,
         "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
         "axes.titlelocation": "left", "axes.titlesize": 13, "axes.titleweight": "bold",
-        "lines.linewidth": 2, "legend.frameon": False,
+        "lines.linewidth": 2, "legend.frameon": False, "ytick.major.size": 0, "ytick.minor.size": 0,
+        "axes.unicode_minus": True,
         "axes.prop_cycle": mpl.cycler(color=SERIES),
     })
+
+
+def minus(text: str) -> str:
+    """Typographic minus for signed numbers in annotations ("-5.2" -> "−5.2"); leaves words and ranges alone."""
+    return re.sub(r"(?<![\w.])-(?=\d)", "\u2212", text)
 
 
 def title(ax, headline: str, subtitle: str | None = None) -> None:
