@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Disaster Declarations by State</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+/* VOICE work: a newspaper graphics-desk explorer, neutral across administrations
+   IDEA a state's case docket: every request it filed, in order, with how it was decided
+   PICTURE three time-aligned strips 1980–2026: damage ÷ FEMA indicator, PA aid, days to decision; administrations as bands
+   COLOUR white / night #10191e, ink, approved blue and denied orange from the project theme, pale slate panel
+   TYPE Source Serif 4 600 headlines + Inter text
+   LAYOUT finding + picker across the top, ruled figure row, full-width chart; tables below; phone stacks title, chart, tables */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--ink2:light-dark(#5e6367,#9ba6ad);--rule:light-dark(#d9dee1,#2b3940);--grid:light-dark(#eceff1,#1f2b31);--panel:light-dark(#e3ecf0,#18252c);--band:light-dark(#f3f6f7,#152127);--ok:light-dark(#257de0,#338ced);--no:light-dark(#f47230,#e76624);--axis:light-dark(#c2c2c2,#475257)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-inline:max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--panel)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(28px,3.6vw,44px);max-width:24em}
+h2{font-size:24px;margin-bottom:6px}
+.sub{color:var(--ink2);margin:10px 0 0;max-width:62em}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:end;margin-bottom:18px}
+label{display:block;font-size:13px;color:var(--ink2);margin-bottom:4px}
+select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--axis);border-radius:6px;height:44px;padding:0 10px;min-width:15em}
+.seg{display:flex;border:1px solid var(--axis);border-radius:6px;overflow:hidden;height:44px}
+.seg button{font:15px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:0;padding:0 14px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--axis)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+button:focus-visible,select:focus-visible,tr:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:22px;border-top:1px solid var(--rule)}
+.figs div{padding:12px 16px 4px 0}
+.figs b{display:block;font:600 clamp(24px,2.6vw,32px)/1.1 "Source Serif 4",Georgia,serif;white-space:nowrap}
+.figs span{display:block;font-size:13px;color:var(--ink2);line-height:1.4}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--ink2);margin:0 0 8px}
+.key i{display:inline-block;width:10px;height:10px;margin-right:6px;vertical-align:-1px}
+.key .c{border-radius:50%;background:var(--ok)}
+.key .d{background:var(--no);transform:rotate(45deg) scale(.85)}
+.key .r{width:18px;height:0;border-top:2px solid var(--ink)}
+.fig{position:relative;height:660px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+svg text{font:13px Inter,system-ui,sans-serif;fill:var(--ink2);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .ttl{fill:var(--ink);font-weight:600}
+.tip{position:absolute;pointer-events:none;background:var(--bg);color:var(--ink);border:1px solid var(--rule);border-radius:6px;box-shadow:0 2px 10px rgb(0 0 0/.12);padding:10px 12px;font-size:13px;line-height:1.45;width:max-content;max-width:280px;display:none;z-index:2}
+.tip b{display:block;font-size:14px}
+.tip .m{color:var(--ink2)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px)}
+.note{color:var(--ink2);font-size:14px;margin:0 0 10px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{font-weight:500;color:var(--ink2);text-align:right;border-bottom:1px solid var(--ink);padding:6px 8px;vertical-align:bottom}
+td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--rule);font-variant-numeric:tabular-nums;white-space:nowrap}
+th:first-child,td:first-child{text-align:left;padding-left:0}
+td.l,th.l{text-align:left;white-space:normal}
+.scroll{overflow:auto}
+.list{max-height:560px}
+.list thead th{position:sticky;top:0;background:var(--bg)}
+.list tr.hot td{background:var(--band)}
+.out{display:inline-flex;align-items:center;gap:6px}
+.out i{width:8px;height:8px;display:inline-block}
+.out .c{border-radius:50%;background:var(--ok)}
+.out .d{background:var(--no);transform:rotate(45deg)}
+.small{font-size:13px;color:var(--ink2)}
+.caveats{columns:2 22em;column-gap:40px;padding:0;margin:0;list-style:none}
+.caveats li{break-inside:avoid;margin:0 0 12px;font-size:15px}
+.caveats b{font-weight:600}
+#load{color:var(--ink2)}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:600px}select{min-width:0;width:100%}.bar>div{flex:1 1 100%}.seg button{flex:1;padding:0 8px;font-size:14px}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:2px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--ink2);text-align:left}.stack td.l{white-space:normal}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+  <div class="bar">
+    <div><label for="st">State or territory</label><select id="st"></select></div>
+    <div><label id="tyl">Request type</label><div class="seg" role="group" aria-labelledby="tyl" id="ty">
+      <button type="button" data-t="all" aria-pressed="true">All</button><button type="button" data-t="DR" aria-pressed="false">Major disasters</button><button type="button" data-t="EM" aria-pressed="false">Emergencies</button></div></div>
+  </div>
+  <h1 id="hd">Federal disaster declaration requests by state, 1980–2026</h1>
+  <p class="sub" id="sb"><span id="load">Loading request data…</span></p>
+  <div class="figs" id="figs"></div>
+</div></header>
+
+<main>
+<section class="band"><div class="wrap">
+  <div class="key"><span><i class="c"></i>Approved</span><span><i class="d"></i>Denied</span><span><i class="r"></i>1× = FEMA statewide per-capita indicator</span><span>Shaded bands: administrations</span></div>
+  <div class="fig" id="fig"><svg id="sv" role="img" aria-label="Timeline of the selected state's requests: damage relative to the FEMA indicator, Public Assistance aid and days to decision, 1980 to 2026"></svg><div class="tip" id="tip"></div></div>
+  <p class="small">Hover or tap a mark for the request. Damage ÷ indicator is NOAA-recorded damage per resident divided by FEMA's statewide per-capita indicator for that fiscal year; it is shown where NOAA covers the hazard (fully from 1996). PA aid is federal Public Assistance obligated to the declaration (major disasters, 1998 on). Days run from the governor's request to FEMA's decision. Dollars are 2025 $ (CPI-U).</p>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap grid2">
+  <div>
+    <h2>By administration</h2>
+    <p class="note">Every administration is shown the same way. The comparison column is all 50 states and DC under the same request-type filter. Small counts swing widely.</p>
+    <div class="scroll"><table class="stack" id="adm"></table></div>
+  </div>
+  <div>
+    <h2>Every request</h2>
+    <p class="note" id="lnote">Newest first.</p>
+    <div class="scroll list"><table class="stack" id="req"></table></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Reading this fairly</h2>
+  <ul class="caveats">
+    <li><b>Associations, not intent.</b> A state's record reflects its hazards, the size of its events and how it files. Nothing here shows why any request was approved or denied.</li>
+    <li><b>Damage is a proxy.</b> NOAA Storm Events under-records some catastrophes (Sandy in New York, the 2025 Los Angeles fires at $0) and records nothing for non-weather events. Before 1996 it covers only hail, wind and tornadoes, so most earlier requests have no damage measure.</li>
+    <li><b>Analysis window.</b> The project's damage-controlled models use 1996–2026; aid-amount models 1999–2026. Earlier years are shown descriptively.</li>
+    <li><b>Pending requests are missing.</b> FEMA publishes a request only once it is decided, so recent waits are understated and the last months of 2026 are incomplete.</li>
+    <li><b>Appeals.</b> A denial can be followed by an approval for the same event, after appeal or as a different declaration type; both requests appear.</li>
+    <li><b>Sources.</b> <span id="src"></span> Data cut <span id="cut"></span>.</li>
+  </ul>
+</div></section>
+</main>
+
+<script>
+{
+const NAMES={AL:"Alabama",AK:"Alaska",AZ:"Arizona",AR:"Arkansas",CA:"California",CO:"Colorado",CT:"Connecticut",DE:"Delaware",DC:"District of Columbia",FL:"Florida",GA:"Georgia",HI:"Hawaii",ID:"Idaho",IL:"Illinois",IN:"Indiana",IA:"Iowa",KS:"Kansas",KY:"Kentucky",LA:"Louisiana",ME:"Maine",MD:"Maryland",MA:"Massachusetts",MI:"Michigan",MN:"Minnesota",MS:"Mississippi",MO:"Missouri",MT:"Montana",NE:"Nebraska",NV:"Nevada",NH:"New Hampshire",NJ:"New Jersey",NM:"New Mexico",NY:"New York",NC:"North Carolina",ND:"North Dakota",OH:"Ohio",OK:"Oklahoma",OR:"Oregon",PA:"Pennsylvania",RI:"Rhode Island",SC:"South Carolina",SD:"South Dakota",TN:"Tennessee",TX:"Texas",UT:"Utah",VT:"Vermont",VA:"Virginia",WA:"Washington",WV:"West Virginia",WI:"Wisconsin",WY:"Wyoming",AS:"American Samoa",FM:"Micronesia",GU:"Guam",MH:"Marshall Islands",MP:"Northern Mariana Islands",PR:"Puerto Rico",PW:"Palau",VI:"U.S. Virgin Islands"};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const yr=s=>{const[y,m,d]=s.split("-").map(Number);return y+(m-1)/12+(d-1)/365};
+const fdate=s=>{if(!s)return"—";const[y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d).toLocaleDateString("en-US",{year:"numeric",month:"short",day:"numeric"})};
+const money=v=>v==null?"—":v>=1e9?"$"+(v/1e9).toFixed(v>=1e10?0:1)+" bn":v>=1e6?"$"+(v/1e6).toFixed(v>=1e8?0:1)+" m":v>=1e3?"$"+Math.round(v/1e3)+"k":"$"+Math.round(v);
+const ratio=v=>v==null?"—":v===0?"$0 recorded":v<0.01?"<0.01×":v<1?v.toFixed(2)+"×":v<10?v.toFixed(1)+"×":Math.round(v).toLocaleString("en-US")+"×";
+const pct=(a,n)=>n?Math.round(100*a/n)+"%":"—";
+const median=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),h=s.length>>1;return s.length%2?s[h]:(s[h-1]+s[h])/2};
+const minus=s=>String(s).replace(/-(?=\d)/g,"−");
+const S={rows:[],meta:null,st:"TX",ty:"all",hot:-1,pts:[]};
+const sel=$("st"),svg=$("sv"),tip=$("tip");
+
+function stats(rs){const t=rs.filter(r=>r.days!=null).map(r=>r.days);return{n:rs.length,ok:rs.filter(r=>r.ok).length,days:median(t),pa:rs.reduce((a,r)=>a+(r.pa||0),0)}}
+function cur(){return S.rows.filter(r=>r.state===S.st&&(S.ty==="all"||r.type===S.ty))}
+function nat(){return S.rows.filter(r=>!S.meta.territories.includes(r.state)&&(S.ty==="all"||r.type===S.ty))}
+const tyWord=()=>S.ty==="DR"?"major-disaster requests":S.ty==="EM"?"emergency requests":"requests";
+
+function header(rs){
+  const name=NAMES[S.st]||S.st,a=stats(rs),b=stats(nat());
+  $("hd").textContent=a.n?`${name}: ${a.ok} of ${a.n} ${tyWord()} approved since 1980 (${pct(a.ok,a.n)}), against ${pct(b.ok,b.n)} across all states`:`${name}: no ${tyWord()} since 1980`;
+  const okR=rs.filter(r=>r.ok&&r.ratio!=null).map(r=>r.ratio),noR=rs.filter(r=>!r.ok&&r.ratio!=null).map(r=>r.ratio);
+  $("sb").textContent=`Median wait from request to decision: ${a.days==null?"not available":a.days+" days"} (all states ${b.days} days). Rates are raw, not adjusted for damage or hazard. Each mark below is one request, placed at the date it was filed.`;
+  const ma=median(okR),md=median(noR);
+  $("figs").innerHTML=[
+    [a.n,`${tyWord()[0].toUpperCase()+tyWord().slice(1)} filed`],
+    [pct(a.ok,a.n),`approved · all states ${pct(b.ok,b.n)}`],
+    [a.days==null?"—":a.days+" days",`median wait · all states ${b.days} days`],
+    [ma==null?"—":ratio(ma),`median damage ÷ indicator, approved${md==null?"":" · denied "+ratio(md)}`],
+    [money(a.pa),"federal PA aid, 2025 $ (1998 on)"]
+  ].map(([v,l])=>`<div><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join("");
+}
+
+function adminTable(rs){
+  const all=nat(),rows=S.meta.admins.map(a=>{const s=stats(rs.filter(r=>r.admin===a.name)),n=stats(all.filter(r=>r.admin===a.name));return{a:a.name,s,n}});
+  $("adm").innerHTML=`<thead><tr><th class="l">Administration</th><th>Requests</th><th>Approved</th><th>All states</th><th>Median days</th><th>All states</th><th>PA aid</th></tr></thead><tbody>`+
+  rows.map(({a,s,n})=>`<tr><td class="l" data-l="Administration"><span>${esc(a)}${a==="Carter"?" <span class='small'>(1980 only)</span>":""}</span></td><td data-l="Requests">${s.n}</td><td data-l="Approved">${pct(s.ok,s.n)}</td><td data-l="All states approved">${pct(n.ok,n.n)}</td><td data-l="Median days">${s.days??"—"}</td><td data-l="All states median days">${n.days??"—"}</td><td data-l="PA aid (2025 $)">${s.pa?money(s.pa):"—"}</td></tr>`).join("")+"</tbody>";
+}
+
+function list(rs){
+  const o=rs.map((r,i)=>[r,i]).sort((x,y)=>y[0].x-x[0].x);
+  $("lnote").textContent=`${rs.length} ${tyWord()}, newest first. Hover a row to find it on the timeline.`;
+  $("req").innerHTML=`<thead><tr><th class="l">Requested</th><th class="l">Incident</th><th>Outcome</th><th>Damage ÷ ind.</th><th>PA aid</th><th>Days</th></tr></thead><tbody>`+
+  o.map(([r,i])=>`<tr tabindex="0" data-i="${i}"><td class="l" data-l="Requested">${esc(fdate(r.req||r.dec))}</td><td class="l" data-l="Incident">${esc(r.name||r.hazard)} <span class="small">${esc(r.hazard)} · ${r.type}</span></td><td data-l="Outcome"><span class="out"><i class="${r.ok?"c":"d"}"></i>${r.ok?"Approved":"Denied"}</span></td><td data-l="Damage ÷ indicator">${esc(ratio(r.ratio))}</td><td data-l="PA aid">${esc(money(r.pa))}</td><td data-l="Days">${r.days??"—"}</td></tr>`).join("")+"</tbody>";
+}
+
+function draw(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!S.meta)return;
+  const rs=S.cur,nar=W<520,L=nar?52:84,R=10,x0=1980,x1=2027;
+  const X=v=>L+(v-x0)/(x1-x0)*(W-L-R);
+  const avail=H-224,h1=avail*.44,h2=avail*.28,h3=avail*.28;
+  const T1=62,s0=T1+h1+10,T2=s0+40+40,T3=T2+h2+40;
+  const lg=Math.log10;
+  const rmax=Math.max(2,Math.ceil(lg(Math.max(1,...rs.map(r=>r.ratio||0))))),Y1=v=>T1+h1-(Math.max(-2,lg(v))+2)/(rmax+2)*h1;
+  const pas=rs.filter(r=>r.pa!=null&&r.pa>0),pmax=Math.max(8,Math.ceil(lg(Math.max(1,...pas.map(r=>r.pa))))),Y2=v=>T2+h2-(Math.max(5,lg(v))-5)/(pmax-5)*h2;
+  const dmax=[60,90,180,365,550].find(c=>c>=Math.max(1,...rs.map(r=>r.days||0)))||550,Y3=v=>T3+h3-Math.sqrt(Math.min(v,dmax)/dmax)*h3;
+  let g="";
+  // administration bands
+  S.meta.admins.forEach((a,i)=>{const s=Math.max(x0,yr(a.start)),e=i<S.meta.admins.length-1?yr(S.meta.admins[i+1].start):x1;if(e<=x0)return;
+    const xa=X(s),xb=X(Math.min(e,x1));if(i%2)g+=`<rect x="${xa}" y="${T1-30}" width="${xb-xa}" height="${T3+h3-T1+30}" fill="var(--band)"/>`;
+    const lab=nar?a.name.replace("Bush ","B").replace("Trump ","T").replace("Clinton","Clin.").replace("Reagan","Rea.").replace("Obama","Oba.").replace("Biden","Bid."):a.name;
+    if(xb-xa>lab.length*7.4+6)g+=`<text x="${(xa+xb)/2}" y="${T1-14}" text-anchor="middle">${esc(lab)}</text>`;});
+  const ttl=(y,t)=>`<text class="ttl" x="${L}" y="${y}">${t}</text>`;
+  const grid=(y,lab,b)=>`<line x1="${L}" x2="${W-R}" y1="${y}" y2="${y}" stroke="${b?"var(--ink)":"var(--grid)"}" stroke-width="${b?1.5:1}"/><text x="${L-8}" y="${y+4}" text-anchor="end"${b?' class="ttl"':""}>${lab}</text>`;
+  // panel 1
+  g+=ttl(14,nar?"NOAA damage ÷ FEMA indicator (log)":"NOAA-recorded damage per resident ÷ FEMA statewide indicator (log scale)");
+  for(let k=-2;k<=rmax;k++){if(nar&&k%2&&k!==1&&k!==0)continue;g+=grid(Y1(10**k),k===-2?"≤0.01×":nar&&k>=3?10**(k-3)+"k×":(10**k).toLocaleString("en-US")+"×",k===0)}
+  const sz=s0+12,sn=s0+32;
+  g+=`<text x="${L-8}" y="${sz+4}" text-anchor="end">${nar?"$0":"$0 recorded"}</text><text x="${L-8}" y="${sn+4}" text-anchor="end">${nar?"n/a":"No measure"}</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${s0}" y2="${s0}" stroke="var(--axis)"/>`;
+  // panel 2
+  g+=ttl(T2-20,nar?"PA aid per declaration (2025 $, log)":"Federal Public Assistance aid per declaration (2025 $, log scale)");
+  for(let k=5;k<=pmax;k++){if(nar&&k%2===0)continue;g+=grid(Y2(10**k),["$100k","$1m","$10m","$100m","$1bn","$10bn","$100bn","$1tn"][k-5],false)}
+  // panel 3
+  g+=ttl(T3-20,nar?"Days to decision (sqrt scale)":"Days from request to decision (square-root scale)");
+  [0,7,30,90,180,365,550].filter(v=>v<=dmax).forEach(v=>g+=grid(Y3(v),v,false));
+  // x axis
+  const step=nar?10:W<800?5:2;
+  for(let y=x0;y<=2026;y+=step){g+=`<text x="${X(y)}" y="${T3+h3+20}" text-anchor="middle">${y}</text>`}
+  g+=`<line x1="${L}" x2="${W-R}" y1="${T3+h3}" y2="${T3+h3}" stroke="var(--axis)"/>`;
+  // marks
+  const pts=[];
+  const mark=(i,r,x,y)=>{pts.push({i,x,y});return r.ok?`<circle cx="${x}" cy="${y}" r="4.5" fill="var(--ok)" stroke="var(--bg)" stroke-width="1.5"/>`:`<rect x="${x-4}" y="${y-4}" width="8" height="8" transform="rotate(45 ${x} ${y})" fill="var(--no)" stroke="var(--bg)" stroke-width="1.5"/>`};
+  const ord=rs.map((r,i)=>i).sort((a,b)=>rs[b].ok-rs[a].ok);
+  ord.forEach(i=>{const r=rs[i],x=X(r.x);
+    g+=mark(i,r,x,r.ratio==null?sn:r.ratio===0?sz:Y1(r.ratio));
+    if(r.pa!=null&&r.pa>0)g+=mark(i,r,x,Y2(r.pa));
+    if(r.days!=null)g+=mark(i,r,x,Y3(r.days));});
+  if(!pas.length)g+=`<text x="${(L+W-R)/2}" y="${T2+h2/2}" text-anchor="middle">No Public Assistance obligations recorded</text>`;
+  g+=`<g id="hl"></g>`;
+  svg.innerHTML=g;
+  S.pts=pts;highlight(S.hot,false);
+}
+
+function highlight(i,showTip=true,px,py){
+  S.hot=i;const hl=svg.querySelector("#hl");if(!hl)return;
+  document.querySelectorAll("#req tr.hot").forEach(t=>t.classList.remove("hot"));
+  if(i<0){hl.innerHTML="";tip.style.display="none";return}
+  hl.innerHTML=S.pts.filter(p=>p.i===i).map(p=>`<circle cx="${p.x}" cy="${p.y}" r="9" fill="none" stroke="var(--ink)" stroke-width="2"/>`).join("");
+  const row=document.querySelector(`#req tr[data-i="${i}"]`);if(row)row.classList.add("hot");
+  if(!showTip){tip.style.display="none";return}
+  const r=S.cur[i],p=S.pts.find(q=>q.i===i);
+  tip.innerHTML=`<b>${esc(r.name||r.hazard)}</b><span class="m">${esc(r.hazard)} · ${r.type==="DR"?"major disaster":"emergency"}${r.covid?" · COVID-19":""}</span><br>Requested ${esc(fdate(r.req))}<br>${r.ok?"Approved":"Denied"} ${esc(fdate(r.dec))}${r.days!=null?` · ${r.days} days`:""}${r.later_ok?"<br><span class='m'>Same event later approved</span>":""}<br>Damage ÷ indicator: ${esc(ratio(r.ratio))}<br>PA aid: ${esc(money(r.pa))}<br><span class="m">${esc(r.admin)} administration · governor ${r.gov_co==null?"party n/a":r.gov_co?"same party as president":"other party"}${r.swing==null?"":r.swing?" · swing state (≤5 pt)":""}</span>`;
+  tip.style.display="block";
+  const W=svg.clientWidth,tx=px??p.x,ty=py??p.y,tw=tip.offsetWidth,th=tip.offsetHeight;
+  tip.style.left=Math.max(0,Math.min(W-tw,tx+14>W-tw?tx-tw-14:tx+14))+"px";
+  tip.style.top=Math.max(0,Math.min(svg.clientHeight-th,ty-th/2))+"px";
+}
+
+function pick(e){const b=svg.getBoundingClientRect(),mx=e.clientX-b.left,my=e.clientY-b.top;let best=-1,bd=24*24;
+  for(const p of S.pts){const d=(p.x-mx)**2+(p.y-my)**2;if(d<bd){bd=d;best=p.i}}
+  if(best!==S.hot||best>=0)highlight(best,true,mx,my)}
+svg.addEventListener("pointermove",pick);svg.addEventListener("pointerdown",pick);
+svg.addEventListener("pointerleave",()=>highlight(-1));
+const rowHot=e=>{const t=e.target.closest("tr[data-i]");if(t)highlight(+t.dataset.i,true)};
+$("req").addEventListener("pointerover",rowHot);$("req").addEventListener("focusin",rowHot);
+$("req").addEventListener("pointerleave",()=>highlight(-1));
+
+function render(){
+  S.cur=cur();S.hot=-1;header(S.cur);adminTable(S.cur);list(S.cur);draw();
+  document.title=`${NAMES[S.st]||S.st} Disaster Declarations`;
+}
+function go(){const h=location.hash.slice(1).toUpperCase();S.st=S.meta&&S.meta.states.includes(h)?h:"TX";sel.value=S.st;render()}
+sel.addEventListener("change",()=>{location.hash=sel.value});
+window.addEventListener("hashchange",go);
+$("ty").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.ty=b.dataset.t;
+  $("ty").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));render()});
+const ro=new ResizeObserver(draw);ro.observe(svg);
+
+async function load(){
+  const res=await fetch("data.json");const rd=res.body.getReader();let n=0,parts=[];
+  for(;;){const{done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$("load").textContent=`Loading request data… ${Math.round(n/1024)} KB received`}
+  const d=JSON.parse(await new Blob(parts).text());
+  S.meta={...d.meta,states:d.states};
+  S.rows=d.rows.map(a=>{const o={};d.fields.forEach((f,i)=>o[f]=a[i]);o.x=yr(o.req||o.dec);return o});
+  const grp=(t,l)=>`<optgroup label="${t}">`+l.map(s=>`<option value="${esc(s)}">${esc(NAMES[s]||s)}</option>`).join("")+"</optgroup>";
+  const sts=d.states.filter(s=>!d.meta.territories.includes(s)).sort((a,b)=>(NAMES[a]||a).localeCompare(NAMES[b]||b));
+  sel.innerHTML=grp("States and DC",sts)+grp("Territories and freely associated states",d.meta.territories.filter(s=>d.states.includes(s)));
+  $("src").textContent=d.meta.source;$("cut").textContent=fdate(d.meta.data_cut);
+  go();
+}
+load().catch(()=>{$("sb").textContent="The request data could not be loaded."});
+}
+</script>
+</body>
+</html>

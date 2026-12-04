@@ -21,6 +21,6 @@ make all     # ingest → build → models → figures → report
 - `data/reference/`: small hand-curated, cited tables (committed)
 - `reports/figures/`, `reports/tables/`: outputs
 - `report/index.qmd`: the article
-- `app/`: interactive state explorer
+- `app/`: interactive state explorer (`index.html` + `data.json`, rebuilt by `make app`; open with any static server, e.g. `python -m http.server -d app`)
 
 Data sources and provenance: [DATA.md](DATA.md).
