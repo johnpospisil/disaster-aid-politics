@@ -63,7 +63,7 @@ Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). R
 
 ### Phase 6 — Review and publish (Week 6)
 
-- [ ] **P25: Reviewer packet.** Prepare a short methods memo and a list of questions for a political scientist to review, covering identification, the swing definition and the damage measures. Publish it as a shareable document.
+- [x] ✅ DONE! **P25: Reviewer packet.** _Done 2026-12-03: methods memo + 12 reviewer questions published as a Claude Doc (https://claude.ai/artifact/11PxgEjcLtkbxH3GEBhaYN, private until shared): findings with a coefficient plot of the pooled approval effects, data and windows, a design-by-design identification table, six swing definitions with counts, the NOAA damage proxy and its failures, what holds and what is fragile under stress, and questions on identification (6), swing definition (3) and damage (3); every figure checked against reports/tables._
 - [ ] **P26: Release.** Finalize README.md (findings, how to reproduce with `make all`), DATA.md (sources, licenses, retrieval dates) and the full test suite. Confirm that `make all` rebuilds everything from scratch, and draft distribution posts for the channels in spec §9.
 
 ### Stretch (spec §11)
