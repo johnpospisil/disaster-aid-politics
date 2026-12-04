@@ -502,6 +502,7 @@ def fig_chart2_admin() -> list:
     w = ap.sample()
     m, used, _ = ap.fit_logit(w, ["state", "hazard_group", "admin"])
     adj = ap.adjusted_by_admin(m, used)
+    adj.to_csv(ap.TABLES / "p13_adjusted_approval.csv")
     e = tm.episodes()
     km = tm.km_table(e, "admin", tm.ADMIN_ORDER)
     cut, hz = e.attrs["cut"], e.attrs["horizon"]

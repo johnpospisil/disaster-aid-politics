@@ -1,0 +1,9 @@
+table,expected,missing,ok
+p13_approval_by_admin_ame,6,,True
+p15_ppml_by_admin,6,,True
+p17_cox_by_admin,6,,True
+p17_km_admin,9,,True
+p18_rd_by_admin,6,,True
+p19_oat,7,,True
+p20_approval,5,,True
+p20_gov_party,9,,True

@@ -1,4 +1,4 @@
-.PHONY: ref-thresholds setup test lint ingest-fema ingest-noaa ingest-ref build models figures report app all clean
+.PHONY: ref-thresholds setup test lint ingest-fema ingest-noaa ingest-ref build models figures report app validate all clean
 
 UV := uv run
 
@@ -45,10 +45,13 @@ figures:
 report:
 	JUPYTER_PATH=$(CURDIR)/report/jupyter uv run quarto render report/index.qmd
 
-all: ingest-fema ingest-noaa ingest-ref build models figures report app
+all: ingest-fema ingest-noaa ingest-ref build models figures report app validate
 
 clean:
 	rm -rf data/interim/* data/processed/* reports/figures/* reports/tables/*
 
 app:
 	$(UV) python -m dap.viz.explorer
+
+validate:
+	$(UV) python -m dap.validate

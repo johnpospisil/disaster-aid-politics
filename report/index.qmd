@@ -89,6 +89,26 @@ covid = read("p19_covid")
 e_appr = read("p20_approval").set_index("admin")
 e_time = read("p20_timing").set_index("admin")
 govp = read("p20_gov_party")
+adj = read("p13_adjusted_approval").set_index("admin")
+reg = read("p20_region_split")
+byg = read("p18_rd_by_group").set_index("var")
+pc = pd.read_csv(ROOT / "data" / "reference" / "pc_thresholds.csv").query("kind == 'statewide'").set_index("fiscal_year")
+
+t2 = e_appr.loc["Trump II"]
+FY26 = f"${pc.loc[2026, 'value']:.2f}"
+T2_OTHER = f"{t2.other_observed:.0%} vs {t2.other_expected:.0%}"
+T2_ALL = f"{t2.observed:.0%} vs {t2.expected:.0%}"
+ADJ = ", ".join(f"{adj.loc[a, 'p']:.0%} ({a})" for a in ADMINS[:-1])
+ADJ_T2 = f"{adj.loc['Trump II', 'p']:.0%} (Trump II, {adj.loc['Trump II', 'lo'] * 100:.0f}–{adj.loc['Trump II', 'hi']:.0%})"
+_both = reg[reg.regions == "both kinds of governor"].set_index("governor")
+_r129 = reg[reg.regions == "Regions 1, 2 and 9"].set_index("governor")
+REG_BOTH = f"{_both.loc['other party', 'rate']:.0%} vs {_both.loc['co-partisan', 'rate']:.0%}"
+REG_129 = f"{int(_r129.loc['other party', 'approved'])} times out of {int(_r129.loc['other party', 'requests'])}"
+REG_129_CO = int(_r129.loc["co-partisan", "requests"]) if "co-partisan" in _r129.index else 0
+SW = byg.loc["state_won_by_pres_party"]
+ob = e_appr.loc["Obama"]
+OB_ALL = f"{ob.observed:.0%} vs {ob.expected:.0%}"
+OB_CO = f"{ob.copartisan_observed:.0%} vs {ob.copartisan_expected:.0%}, interval {ob.copartisan_lo * 100:.0f}–{ob.copartisan_hi:.0%}"
 ```
 
 ::: {.callout-note appearance="simple" icon="false"}
@@ -98,13 +118,13 @@ govp = read("p20_gov_party")
 - **Political variables matter little, and the small associations that exist are fragile.** A governor from the president's party is associated with approval about 3 points higher. That estimate stays between +2.9 and +4.3 points across 96 robustness specifications but is borderline (p ≈ 0.01–0.12). Swing states are not approved more often under any of six swing definitions.
 - **Aid dollars follow damage.** The co-partisan-governor gap in Public Assistance dollars rests on a handful of catastrophes and disappears without them. An election-year gap persists, but it coincides with heavy hurricane seasons.
 - **Decisions have slowed under each recent administration.** The median wait from request to decision rose from about a week (Reagan to Clinton) to 11–12 days (Bush 43, Obama), 16 (Trump I), 20 (Biden) and 50 days (Trump II, requests to April 2026).
-- **2025–26 is the clearest departure from the historical pattern.** Compared with a model fitted only on earlier years, Trump II's first 15 months show fewer approvals than predicted (69% vs 87%). The shortfall is among states whose governor is not of the president's party (52% vs 86%), a gap that partly overlaps with region. Obama's first 15 months ran *above* the model's prediction.
+- **2025–26 is the clearest departure from the historical pattern.** Compared with a model fitted only on earlier years, Trump II's first 15 months show fewer approvals than predicted (`{python} T2_ALL`). The shortfall is among states whose governor is not of the president's party (`{python} T2_OTHER`), a gap that partly overlaps with region. Obama's first 15 months ran *above* the model's prediction (`{python} OB_ALL`), most of all for co-partisan governors' requests.
 - **These are associations, not evidence of intent.** NOAA's damage figures are a noisy stand-in for the assessments FEMA actually uses, and FEMA's decisions also reflect information these data do not contain.
 :::
 
 # The question
 
-When a disaster overwhelms a state, its governor can ask the President to declare a **major disaster**. That declaration opens federal funding for rebuilding public infrastructure (Public Assistance, PA) and, often, aid to households. The decision rests with the President. FEMA advises, using damage assessments and a statewide **per-capita damage indicator** ($1.97 per resident in FY2026) as one of several factors. Because the final call is discretionary, researchers have long asked whether politics enters it.
+When a disaster overwhelms a state, its governor can ask the President to declare a **major disaster**. That declaration opens federal funding for rebuilding public infrastructure (Public Assistance, PA) and, often, aid to households. The decision rests with the President. FEMA advises, using damage assessments and a statewide **per-capita damage indicator** (`{python} FY26` per resident in FY2026) as one of several factors. Because the final call is discretionary, researchers have long asked whether politics enters it.
 
 This report asks, for every administration from 1980 to 2026 and in the same way for each:
 
@@ -225,7 +245,7 @@ Waits lengthened steadily, and the change spans administrations of both parties.
 - **No political variable consistently speeds up or slows down decisions.** The one pooled exception, slower decisions for requests made in presidential election years (hazard ratio 0.87), comes mostly from 2020, the COVID-19 workload year. Without 2020 it is 0.91 (p = 0.08).
 - **COVID-19 shortened Trump I's apparent wait.** Without its 51 quickly decided COVID-19 requests, Trump I's median wait is 21 days rather than 16, about the same as Biden's.
 
-Damage-adjusted approval, the average predicted approval if every 1996–2026 request had been decided under that administration, was 86% (Clinton), 84% (Bush 43), 86% (Obama), 88% (Trump I), 86% (Biden) and 77% (Trump II, 69–83%).
+Damage-adjusted approval, the average predicted approval if every 1996–2026 request had been decided under that administration, was `{python} ADJ` and `{python} ADJ_T2`.
 
 ## Election years
 
@@ -252,7 +272,7 @@ The design passes its checks:
 
 But the jump does not survive halving the bandwidth or dropping requests closest to the line. Because FEMA applies the indicator to its own assessments, not NOAA's, this is a proxy test, and a noisy running variable blurs any true jump.
 
-**No political variable shifts approval near the threshold.** All near-threshold political gaps have p > 0.19. By administration, the jump is positive in five of six. It is significant only under Biden (+38 points, on 134 requests near the line).
+**No political variable shifts approval near the threshold.** All near-threshold political gaps have p > 0.19. Estimated separately by group, the jump at the line is larger in states that voted for the president's party (`{python} minus(f'{SW.jump_1 * 100:+.0f}') + ' vs ' + minus(f'{SW.jump_0 * 100:+.0f}')` points; difference p = `{python} f'{SW.diff_p:.2f}'`), a borderline difference among five tested. By administration, the jump is positive in five of six. It is significant only under Biden (+38 points, on 134 requests near the line).
 
 ## Administration by administration
 
@@ -314,9 +334,9 @@ These data reproduce the governor-party pattern. Raw approval under Trump II is 
 The out-of-sample comparison puts this in context:
 
 - **Overall approval.** Trump II's first 15 months were approved at 69%, against 87% predicted (interval 77–94%). That is about 2.4 times the expected number of denials.
-- **The shortfall is among other-party governors:** 52% approved against 86% predicted, while co-partisan governors' requests were approved about as predicted.
-- **Region overlaps with governor party.** Under Trump II, FEMA Regions 1, 2 and 9 (New England, New York–New Jersey, and the Southwest-Pacific) had almost no requests from co-partisan governors, and their other-party requests were approved 3 times out of 11. In regions with both kinds of governor the gap is smaller (71% vs 90%) but present.
-- **Other departures occur.** Obama's first 15 months ran *above* their predicted approval (92% vs 80%), and Biden's and Bush 43's were decided faster than predicted.
+- **The shortfall is among other-party governors:** `{python} f'{t2.other_observed:.0%} approved against {t2.other_expected:.0%} predicted'`, while co-partisan governors' requests were approved about as predicted.
+- **Region overlaps with governor party.** Under Trump II, FEMA Regions 1, 2 and 9 (New England, New York–New Jersey, and the Southwest-Pacific) had almost no requests from co-partisan governors (`{python} REG_129_CO` in all), and their other-party requests were approved `{python} REG_129`. In regions with requests from both kinds of governor the gap is smaller (`{python} REG_BOTH`, other-party vs co-partisan) but present.
+- **Other departures occur, including a governor-party pattern in the other direction.** Obama's first 15 months ran *above* their predicted approval (`{python} OB_ALL`). The excess was among co-partisan governors (`{python} OB_CO`), while other-party governors' requests were approved about as predicted. Biden's and Bush 43's requests were decided faster than predicted.
 - **Waits:** Trump II's median of 49 days is within its predicted range, because its requests were weighted toward winter storms and low-recorded-damage events, which historically wait longer. But only 24% of its requests were decided within 30 days, below the predicted 31–57%.
 
 Requests still pending at the data cut are not observed, so Trump II's figures may change. The White House has said there is "no politicization" of disaster decisions and that the President gives requests "a more thorough review". These data cannot test either claim.
@@ -383,7 +403,7 @@ Markdown(
 All data are public. Every download is scripted and cached, and `make all` rebuilds the analysis from scratch: ingest, build, models, figures and this report.
 
 - **Code:** `src/dap/`.
-- **Tests:** `tests/`, 177 tests, including pins on every headline estimate.
+- **Tests:** `tests/`, including pins on every headline estimate and a check of every number quoted in this report against the outputs (`python -m dap.validate`).
 - **Data documentation:** `DATA.md` gives sources, retrieval dates, row counts, matching rules and the 2025–26 reporting cited here.
 - **Model notes:** `reports/models/` has one note per analysis, with full output.
 - **Tables:** `reports/tables/`.

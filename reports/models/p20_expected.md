@@ -82,3 +82,6 @@ Raw approval by governor party, for all major-disaster requests from states and 
 - A higher indicator would lower the approval rates expected from these models for requests near today's threshold (see P18).
 
 Full output: [p20_expected_output.txt](p20_expected_output.txt). Tables: `reports/tables/p20_*.csv` (approval, timing, gov_party, surprises: the denials the model rated most likely to be approved, for every window). Figure: `reports/figures/p20_observed_vs_expected.png`.
+
+
+**P24 correction (2026-12-03):** recomputed on the final data (`reports/tables/p20_region_split.csv`), Trump II requests from other-party governors in regions with both kinds of governor were approved 67% of the time (24 of 36), against 89% (55 of 62) for co-partisans; Regions 1, 2 and 9 are unchanged (3 of 11). The expected other-party approval is 85.5%, shown as 85% (not 86%) in the report.

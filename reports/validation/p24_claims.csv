@@ -1,0 +1,117 @@
+id,section,text,reported,recomputed,tol,source,ok
+data.requests,Data,"4,914 requests in the stacked table",4914.0,4914.0,0.0,independent,True
+data.fy2026,The question,Statewide indicator $1.94 per resident in FY2026 (P24: was $1.97),1.94,1.94,0.0,independent,True
+data.sandy_noaa,Data,NOAA records $25 million for Sandy in NY ($m),25.0,24.60909104767546,0.5,independent,True
+data.sandy_pa,Data,$20.8 bn federal PA for Sandy in NY ($bn),20.8,20.816682056372976,0.05,independent,True
+appr.n,Key findings,"1,924 major-disaster requests 1996–2026 in the approval model",1924.0,1924.0,0.0,independent,True
+appr.rate,Results: approval,Requests approved 85% of the time 1996–2026,85.0,85.13513513513513,0.5,independent,True
+appr.damage,Results: approval,Damage AME about 7 pts per log unit,7.0,6.692954920166179,0.5,table,True
+appr.deaths,Results: approval,Deaths AME about 5 pts per log unit,5.0,5.240350582805137,0.5,table,True
+appr.gov,Results: approval,Co-partisan governor +3.3 pts,3.3,3.2863349297603026,0.05,table,True
+appr.gov_p,Results: approval,Co-partisan governor p = 0.057,0.057,0.0566406271823351,0.0005,table,True
+appr.gov_lpm_p,Results: approval,Co-partisan governor LPM p = 0.04,0.04,0.0388864422415334,0.005,table,True
+appr.swing,Results: approval,Swing state −5.2 pts,-5.2,-5.167050687177039,0.05,table,True
+appr.others_small,Results: approval,Other three political variables near zero (max |AME| ≤ 2 pts),0.0,1.966245217237316,2.0,table,True
+elect.approval,Election years,Election-year request −1.6 pts,-1.6,-1.6289791087442531,0.05,table,True
+hero.low_min,Key findings,Predicted approval ~69% at small events (lowest curve),69.0,68.87603923995533,1.0,table,True
+hero.low_max,Key findings,Predicted approval ~78% at small events (highest curve),78.0,77.92920040345447,1.0,table,True
+hero.high,Key findings,About 99% for the largest,99.0,98.71960479665238,1.0,table,True
+adj.Clinton,Results: timing,Damage-adjusted approval Clinton 86%,86.0,85.61175636031794,0.5,independent,True
+adj.Bush 43,Results: timing,Damage-adjusted approval Bush 43 84%,84.0,83.6254990371934,0.5,independent,True
+adj.Obama,Results: timing,Damage-adjusted approval Obama 86%,86.0,86.42512784220972,0.5,independent,True
+adj.Trump I,Results: timing,Damage-adjusted approval Trump I 88%,88.0,87.78930122037094,0.5,independent,True
+adj.Biden,Results: timing,Damage-adjusted approval Biden 86%,86.0,85.93378206095564,0.5,independent,True
+adj.Trump II,Results: timing,Damage-adjusted approval Trump II 77%,77.0,76.55541804966128,0.5,independent,True
+adj.t2_lo,Results: timing,Trump II adjusted interval low 68% (P24: was 69%),68.0,68.45194330423729,0.5,independent,True
+adj.t2_hi,Results: timing,Trump II adjusted interval high 83%,83.0,83.11190243784654,0.5,independent,True
+byadmin.holm,By administration,No by-administration estimate survives Holm (min p_holm > 0.05),1.0,1.0,0.0,table,True
+byadmin.n_min,Limitations,By-administration models have 99 requests at the smallest,99.0,99.0,0.0,table,True
+byadmin.n_max,Limitations,… and 517 at the largest,517.0,517.0,0.0,table,True
+byadmin.n_est,By administration,29 political estimates by administration,29.0,29.0,0.0,table,True
+pa.n,Results: aid,"1,329 approved declarations 1999–2026 in the PPML",1329.0,1329.0,0.0,independent,True
+pa.total,Results: aid,$162 bn PA (2025 $),162.0,161.58110460950937,0.5,independent,True
+pa.top1,Results: aid,Largest 1% of declarations hold half of all PA,50.0,52.27914149925217,5.0,independent,True
+pa.katrina_sandy,Results: aid,Katrina (LA) and Sandy (NY) hold about a quarter,25.0,26.626321544594088,3.0,independent,True
+pa.gov,Results: aid,Co-partisan governor about a third more PA (+34%),34.0,34.049402891525624,0.5,table,True
+pa.gov_trim,Results: aid,+14% without the 10 largest,14.0,13.781767554234426,0.5,table,True
+pa.gov_trim_ns,Results: aid,… not significant (p > 0.05),1.0,1.0,0.0,table,True
+pa.gov_eq,Results: aid,+4% equal weight,4.0,4.120562206987121,0.5,table,True
+pa.elect,Results: aid,Election-year gap +46%,46.0,45.62285704790865,0.5,table,True
+pa.elect_nocat,Results: aid,Election-year gap +35% without catastrophes,35.0,34.729132136873076,0.5,table,True
+map.az,Results: aid,"PA per NOAA dollar lowest in Arizona, 2¢",2.0,1.7322838958005502,0.5,table,True
+map.ny,Results: aid,"Highest in New York, $3.89",3.89,3.893771802884842,0.005,table,True
+map.ny_indep,Results: aid,New York $3.89 per NOAA dollar (recomputed),3.89,3.8937718028848414,0.005,independent,True
+pa.top10_both,Results: aid,The 10 largest declarations come from administrations of both parties,2.0,2.0,0.0,independent,True
+km.Bush 43,Key findings / timing,Median wait Bush 43 11 days,11.0,11.0,1.0,table,True
+km.Obama,Key findings / timing,Median wait Obama 12 days,12.0,12.0,1.0,table,True
+km.Trump I,Key findings / timing,Median wait Trump I 16 days,16.0,16.0,0.0,table,True
+km.Biden,Key findings / timing,Median wait Biden 20 days,20.0,20.0,0.0,table,True
+km.Trump II,Key findings / timing,Median wait Trump II 50 days,50.0,50.0,0.0,table,True
+km.week,Key findings,About a week Reagan–Clinton (max of medians ≤ 8),7.0,8.0,1.0,table,True
+km.30_lo,Results: timing,"Decided within 30 days 84% (low, Reagan–Obama)",84.0,83.84064483202414,0.5,table,True
+km.30_hi,Results: timing,"… 92% (high, Reagan–Obama)",92.0,91.67153711279951,0.5,table,True
+km.30_t1,Results: timing,72% Trump I,72.0,72.22817332793767,0.5,table,True
+km.30_b,Results: timing,72% Biden,72.0,72.09510419595713,0.5,table,True
+km.30_t2,Results: timing,25% Trump II,25.0,25.1093672763224,0.5,table,True
+cox.damage,Results: timing,Damage raises the decision hazard by 27%,27.0,27.34165777528357,0.5,table,True
+cox.elect,Results: timing,Election-year HR 0.87,0.87,0.8678451551531944,0.005,table,True
+cox.elect_no2020,Results: timing,Without 2020 HR 0.91,0.91,0.9133023028404794,0.005,table,True
+cox.elect_no2020_p,Results: timing,… p = 0.08,0.08,0.0819586025801178,0.005,table,True
+covid.n,Results: timing,51 COVID-19 requests under Trump I,51.0,51.0,0.0,table,True
+covid.n_indep,Results: timing,"51 COVID-19 requests (recomputed, states + DC, timing sample)",51.0,51.0,0.0,independent,True
+covid.median,Results: timing,Trump I median 21 days without COVID-19,21.0,21.0,0.0,table,True
+elect.decl_e,Election years,48 declarations in election years,48.0,47.916666666666664,0.5,table,True
+elect.decl_o,Election years,44 in other years,44.0,43.588235294117645,0.5,table,True
+elect.ratio,Election years,1.13× local trend,1.13,1.1313286003883576,0.005,table,True
+elect.decl_e_indep,Election years,"48 declarations in election years (recomputed, 1980–2025, non-COVID)",48.0,47.916666666666664,0.5,independent,True
+rd.jump,Threshold,Jump about 11.5 pts,11.5,11.46989595950728,0.05,table,True
+rd.p,Threshold,Robust p = 0.053,0.053,0.0529512949731317,0.0005,table,True
+rd.density,Threshold,Density test p = 0.60,0.6,0.5976833884949997,0.005,table,True
+rd.balance,Threshold,Covariates balanced except 1 of 7,1.0,1.0,0.0,table,True
+rd.balance_n,Threshold,… of 7 covariates,7.0,7.0,0.0,table,True
+rd.placebo,Threshold,No jumps at placebo cutoffs (none with p < 0.05),0.0,0.0,0.0,table,True
+rd.gaps,Threshold,All near-threshold political gaps p > 0.19,1.0,1.0,0.0,table,True
+rd.pos,Threshold,Jump positive in 5 of 6 administrations,5.0,5.0,0.0,table,True
+rd.biden_only,Threshold,Significant only under Biden,1.0,1.0,0.0,table,True
+rd.biden,Threshold,Biden +38 pts,38.0,38.04846428700608,0.5,table,True
+rd.biden_n,Threshold,Biden 134 requests near the line,134.0,134.0,0.0,table,True
+spec.n,Key findings,96 specifications,96.0,96.0,0.0,table,True
+spec.gov_min,Key findings,Co-partisan governor ≥ +2.9,2.9,2.892951775971339,0.05,table,True
+spec.gov_max,Key findings,… ≤ +4.3,4.3,4.250846219083492,0.05,table,True
+spec.gov_pmin,Key findings,p from 0.01,0.01,0.0125886036155662,0.005,table,True
+spec.gov_pmax,Key findings,… to 0.12,0.12,0.123479154819493,0.005,table,True
+spec.swing_sig,Key findings,Swing never higher approval (no positive estimate with p < 0.05),0.0,0.0,0.0,table,True
+spec.swing_defs,Key findings,Six swing definitions,6.0,6.0,0.0,table,True
+rob.cat_n,Robustness,Catastrophe sample drops 70 requests,70.0,70.0,0.0,independent,True
+p20.obs,2025–26,Trump II approved 69%,69.0,68.57142857142857,0.5,table,True
+p20.exp,2025–26,… vs 87% expected,87.0,87.08801261941633,0.5,table,True
+p20.lo,2025–26,interval 77%,77.0,77.14285714285715,0.5,table,True
+p20.hi,2025–26,… to 94%,94.0,94.28571428571428,0.5,table,True
+p20.denials,2025–26,About 2.4 times the expected denials,2.4,2.434061504415035,0.05,table,True
+p20.other_obs,2025–26,Other-party governors 52% approved,52.0,51.515151515151516,0.5,table,True
+p20.other_exp,2025–26,… vs 85% predicted (P24: was 86%),85.0,85.49048920051014,0.5,table,True
+p20.co_inside,2025–26,Co-partisan governors approved about as predicted (inside PI),1.0,1.0,0.0,table,True
+p20.obama_obs,2025–26,Obama 92% observed,92.0,91.57894736842104,0.5,table,True
+p20.obama_exp,2025–26,… vs 80% predicted,80.0,80.38050188915352,0.5,table,True
+p20.obama_co,2025–26,Obama co-partisan 95% observed,95.0,94.73684210526316,0.5,table,True
+p20.obama_co_exp,2025–26,… vs 82% expected,82.0,82.08277115409143,0.5,table,True
+p20.obama_co_above,2025–26,… above the interval,1.0,1.0,0.0,table,True
+p20.obama_other_inside,2025–26,Obama other-party governors about as predicted (inside PI),1.0,1.0,0.0,table,True
+p20.window_n,Limitations,About 70 requests per 2025–26 comparison window (mean),70.0,71.4,10.0,table,True
+p20.faster_Bush 43,2025–26,Bush 43 decided faster than predicted (30-day share above PI),1.0,1.0,0.0,table,True
+p20.faster_Biden,2025–26,Biden decided faster than predicted (30-day share above PI),1.0,1.0,0.0,table,True
+p20.t2_median,2025–26,Trump II median 49 days,49.0,49.0,0.0,table,True
+p20.t2_median_in,2025–26,… within the predicted range,1.0,1.0,0.0,table,True
+p20.t2_30,2025–26,24% decided within 30 days,24.0,24.2857142857143,0.5,table,True
+p20.t2_30lo,2025–26,… predicted 31%,31.0,31.428571428571427,0.5,table,True
+p20.t2_30hi,2025–26,… to 57%,57.0,57.14285714285714,0.5,table,True
+p20.raw_co,2025–26,Raw Trump II approval 89% co-partisan,89.0,88.70967741935483,0.5,table,True
+p20.raw_other,2025–26,… 60% other,60.0,59.57446808510638,0.5,table,True
+p20.raw_gap,2025–26,29-point gap,29.0,29.135209334248454,0.5,table,True
+p20.prior_lo,2025–26,Earlier gaps from −5,-5.0,-5.12003556609365,0.5,table,True
+p20.prior_hi,2025–26,… to +11,11.0,10.629176648594118,0.5,table,True
+p20.raw_gap_indep,2025–26,29-point gap (recomputed),29.0,29.135209334248458,0.5,independent,True
+p20.r129_n,2025–26,"Regions 1, 2, 9: 11 other-party requests",11.0,11.0,0.0,independent,True
+p20.r129_ok,2025–26,… 3 approved,3.0,3.0,0.0,independent,True
+p20.mixed_other,2025–26,Mixed regions: other-party 67% (P24: was 71%),67.0,66.66666666666666,0.5,independent,True
+p20.mixed_co,2025–26,… co-partisan 89% (P24: was 90%),89.0,88.70967741935483,0.5,independent,True

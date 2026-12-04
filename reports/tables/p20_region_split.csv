@@ -1,0 +1,6 @@
+regions,governor,approved,requests,rate,admin
+both kinds of governor,other party,24,36,0.6666666666666666,Trump II
+both kinds of governor,co-partisan,55,62,0.8870967741935484,Trump II
+one kind of governor,other party,3,9,0.3333333333333333,Trump II
+"Regions 1, 2 and 9",other party,3,11,0.2727272727272727,Trump II
+"Regions 1, 2 and 9",co-partisan,1,2,0.5,Trump II

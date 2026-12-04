@@ -196,6 +196,22 @@ def gov_party_rates(d: pd.DataFrame) -> pd.DataFrame:
     return out
 
 
+def region_split(d: pd.DataFrame, admin: str = "Trump II") -> pd.DataFrame:
+    """Approval by governor party within FEMA regions for one administration (main sample, all decided requests):
+    regions with requests from only one kind of governor vs regions with both."""
+    w = ap.sample(d)
+    x = w[(w.admin == admin)].dropna(subset=["gov_copartisan"]).copy()
+    x["co"] = x.gov_copartisan.astype(bool)
+    both = x.groupby("region").co.nunique() == 2
+    x["regions"] = np.where(x.region.map(both), "both kinds of governor", "one kind of governor")
+    t = x.groupby(["regions", "co"]).approved.agg(approved="sum", requests="size", rate="mean").reset_index()
+    t["governor"] = np.where(t.co, "co-partisan", "other party")
+    r129 = x[x.region.isin([1, 2, 9])]
+    extra = r129.groupby("co").approved.agg(approved="sum", requests="size", rate="mean").reset_index()
+    extra["regions"], extra["governor"] = "Regions 1, 2 and 9", np.where(extra.co, "co-partisan", "other party")
+    return pd.concat([t, extra])[["regions", "governor", "approved", "requests", "rate"]].assign(admin=admin)
+
+
 def surprising_denials(cohorts: pd.DataFrame, k: int = 8) -> pd.DataFrame:
     den = cohorts[cohorts.approved == 0].sort_values("p_expected", ascending=False)
     cols = ["admin", "state", "incident_type", "incident_name", "request_date", "decision_date", "decision_days",
@@ -216,7 +232,7 @@ def run(d: pd.DataFrame | None = None, draws: int = DRAWS) -> dict[str, pd.DataF
         timing.append(timing_expected(c, a, cut, draws))
     cohorts = pd.concat(coh)
     out = {"approval": pd.DataFrame(appr), "timing": pd.DataFrame(timing), "gov_party": gov_party_rates(d),
-           "surprises": surprising_denials(cohorts)}
+           "surprises": surprising_denials(cohorts), "region_split": region_split(d)}
     # sensitivity: all Trump II requests decided by the data cut (not only those made by 10 Apr 2026)
     start = inaugurations()["Trump II"]
     late = w[(w.request_date >= start) & (w.admin == "Trump II")]

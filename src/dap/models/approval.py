@@ -232,6 +232,9 @@ def main() -> None:
     res["pooled"].to_csv(TABLES / "p13_approval_pooled_ame.csv")
     res["lpm"].to_csv(TABLES / "p13_approval_lpm.csv")
     res["by_admin"].to_csv(TABLES / "p13_approval_by_admin_ame.csv")
+    w = sample()
+    m, used, _ = fit_logit(w, ["state", "hazard_group", "admin"])
+    adjusted_by_admin(m, used).to_csv(TABLES / "p13_adjusted_approval.csv")
     print(summarize(res))
 
 

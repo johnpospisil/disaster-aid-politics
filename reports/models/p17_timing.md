@@ -69,3 +69,6 @@ Without the raw controls, median waits barely differ by alignment:
 - These are associations, not evidence of intent. Decision time also reflects the state's paperwork, the size of the event and FEMA's workload, none of which is observed here.
 
 Full output: [p17_timing_output.txt](p17_timing_output.txt). Tables: `reports/tables/p17_*.csv`. Figures: `reports/figures/chart2_admin_comparison.png`, `p17_timing_cif.png`, `p17_timing_hr.png`.
+
+
+**P24 correction (2026-12-03):** rerun on the final model (after P15 reclassified 9/11 and other explosions as man-made), Trump II's damage-adjusted approval is 77% (68–83%); the other administrations are unchanged at the rounding shown. The saved values are in `reports/tables/p13_adjusted_approval.csv`.
