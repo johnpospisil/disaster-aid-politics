@@ -28,19 +28,19 @@ byadmin.holm,By administration,No by-administration estimate survives Holm (min 
 byadmin.n_min,Limitations,By-administration models have 99 requests at the smallest,99.0,99.0,0.0,table,True
 byadmin.n_max,Limitations,… and 517 at the largest,517.0,517.0,0.0,table,True
 byadmin.n_est,By administration,29 political estimates by administration,29.0,29.0,0.0,table,True
-pa.n,Results: aid,"1,329 approved declarations 1999–2026 in the PPML",1329.0,1329.0,0.0,independent,True
-pa.total,Results: aid,$162 bn PA (2025 $),162.0,161.58110460950937,0.5,independent,True
-pa.top1,Results: aid,Largest 1% of declarations hold half of all PA,50.0,52.27914149925217,5.0,independent,True
-pa.katrina_sandy,Results: aid,Katrina (LA) and Sandy (NY) hold about a quarter,25.0,26.626321544594088,3.0,independent,True
-pa.gov,Results: aid,Co-partisan governor about a third more PA (+34%),34.0,34.049402891525624,0.5,table,True
-pa.gov_trim,Results: aid,+14% without the 10 largest,14.0,13.781767554234426,0.5,table,True
+pa.n,Results: aid,"1,392 approved declarations 1999–2026 in the PPML (P26: was 1,329)",1392.0,1392.0,0.0,independent,True
+pa.total,Results: aid,$164 bn PA (2025 $) (P26: was $162 bn),164.0,164.19130554021524,0.5,independent,True
+pa.top1,Results: aid,Largest 1% of declarations hold half of all PA,50.0,51.448043510543926,5.0,independent,True
+pa.katrina_sandy,Results: aid,Katrina (LA) and Sandy (NY) hold about a quarter,25.0,26.203034519447975,3.0,independent,True
+pa.gov,Results: aid,Co-partisan governor about a third more PA (+33%; P26: was +34%),33.0,32.915265915082344,0.5,table,True
+pa.gov_trim,Results: aid,+13% without the 10 largest (P26: was +14%),13.0,12.904867460606065,0.5,table,True
 pa.gov_trim_ns,Results: aid,… not significant (p > 0.05),1.0,1.0,0.0,table,True
-pa.gov_eq,Results: aid,+4% equal weight,4.0,4.120562206987121,0.5,table,True
-pa.elect,Results: aid,Election-year gap +46%,46.0,45.62285704790865,0.5,table,True
-pa.elect_nocat,Results: aid,Election-year gap +35% without catastrophes,35.0,34.729132136873076,0.5,table,True
-map.az,Results: aid,"PA per NOAA dollar lowest in Arizona, 2¢",2.0,1.7322838958005502,0.5,table,True
-map.ny,Results: aid,"Highest in New York, $3.89",3.89,3.893771802884842,0.005,table,True
-map.ny_indep,Results: aid,New York $3.89 per NOAA dollar (recomputed),3.89,3.8937718028848414,0.005,independent,True
+pa.gov_eq,Results: aid,+1% equal weight (P26: was +4%),1.0,1.2286198982277308,0.5,table,True
+pa.elect,Results: aid,Election-year gap +44% (P26: was +46%),44.0,43.78010824858612,0.5,table,True
+pa.elect_nocat,Results: aid,Election-year gap +35% without catastrophes,35.0,34.686876824077856,0.5,table,True
+map.az,Results: aid,"PA per NOAA dollar lowest in Arizona, 2¢",2.0,2.06809697680329,0.5,table,True
+map.ny,Results: aid,"Highest in New York, $3.89",3.89,3.8867633931656234,0.005,table,True
+map.ny_indep,Results: aid,New York $3.89 per NOAA dollar (recomputed),3.89,3.8867633931656234,0.005,independent,True
 pa.top10_both,Results: aid,The 10 largest declarations come from administrations of both parties,2.0,2.0,0.0,independent,True
 km.Bush 43,Key findings / timing,Median wait Bush 43 11 days,11.0,11.0,1.0,table,True
 km.Obama,Key findings / timing,Median wait Obama 12 days,12.0,12.0,1.0,table,True

@@ -5,11 +5,16 @@ row per disaster number). Denials (turndowns) come from Declaration Denials. Onl
 (DR) and Emergency (EM) requests are kept; Fire Management (FM) grants follow a separate
 process and have no denial records. The matching rules are in DATA.md.
 
+Data freeze: only decisions made on or before FREEZE are kept, so a rebuild from a fresh download reproduces this
+release even after OpenFEMA publishes newer decisions. Set the environment variable DAP_FREEZE to another date
+(YYYY-MM-DD) to move the cut, or to `latest` to keep everything; the pinned tests then need re-pinning.
+
 Output: data/interim/requests.parquet. Run with `python -m dap.build.requests`.
 """
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import pandas as pd
@@ -45,6 +50,8 @@ STATES_DC = {
 TIMING_START_YEAR = 1980   # request dates before this are copies of the decision date (DATA.md)
 DENIAL_RELIABLE_START = 1980   # first year denial outcomes are used in analyses (P06, DATA.md)
 PROGRAM_FLAGS_START = 1993     # denials record requested programs from here on (>=80% populated)
+RELEASE_FREEZE = "2026-11-26"   # last decision date in the release snapshot (OpenFEMA, retrieved 2026-12-01)
+RELEASE_PA_FREEZE = "2026-12-01"   # PA projects first obligated by this date (the release download's last)
 APPEAL_WINDOW_DAYS = 7     # incident start dates this close = same event (a wider window linked separate storms)
 
 
@@ -58,7 +65,11 @@ def approvals(dds: pd.DataFrame) -> pd.DataFrame:
     d = dds[dds.declarationType.isin(TYPE_FROM_CODE)]
     areas = d.groupby("disasterNumber").agg(
         n_designated_areas=("designatedArea", "size"),
-        n_counties=("fipsCountyCode", lambda s: int((s.astype(str) != "000").sum())))
+        n_counties=("fipsCountyCode", lambda s: int((s.astype(str) != "000").sum())),
+        # programs are declared per designated area: a program counts if declared for any area (P26 fix;
+        # before, the first area row's flags were used)
+        **{f"any_{c}": (c, lambda s: bool(s.astype(bool).any())) for c in
+           ["ihProgramDeclared", "iaProgramDeclared", "paProgramDeclared", "hmProgramDeclared"]})
     one = d.sort_values("disasterNumber").drop_duplicates("disasterNumber").set_index("disasterNumber")
     one = one.join(areas).reset_index()
     return pd.DataFrame({
@@ -76,10 +87,10 @@ def approvals(dds: pd.DataFrame) -> pd.DataFrame:
         "request_date": _date(one.declarationRequestDate),
         "decision_date": _date(one.declarationDate),
         "disaster_number": one.disasterNumber.astype("Int64"),
-        "prog_ih": one.ihProgramDeclared.astype(bool),
-        "prog_ia": one.iaProgramDeclared.astype(bool),
-        "prog_pa": one.paProgramDeclared.astype(bool),
-        "prog_hm": one.hmProgramDeclared.astype(bool),
+        "prog_ih": one.any_ihProgramDeclared.astype(bool),
+        "prog_ia": one.any_iaProgramDeclared.astype(bool),
+        "prog_pa": one.any_paProgramDeclared.astype(bool),
+        "prog_hm": one.any_hmProgramDeclared.astype(bool),
         "n_designated_areas": one.n_designated_areas.astype("Int64"),
         "n_counties": one.n_counties.astype("Int64"),
     })
@@ -131,9 +142,25 @@ def flag_possible_appeals(p: pd.DataFrame, window: int = APPEAL_WINDOW_DAYS) -> 
     return p
 
 
-def build() -> pd.DataFrame:
+def freeze_date() -> pd.Timestamp | None:
+    v = os.environ.get("DAP_FREEZE", RELEASE_FREEZE).strip()
+    return None if v.lower() == "latest" else pd.Timestamp(v)
+
+
+def pa_freeze_date() -> pd.Timestamp | None:
+    """Cut for PA projects (by first obligation date): the release download's own cut by default, else DAP_FREEZE."""
+    v = os.environ.get("DAP_FREEZE", "").strip()
+    if not v:
+        return pd.Timestamp(RELEASE_PA_FREEZE)
+    return None if v.lower() == "latest" else pd.Timestamp(v)
+
+
+def build(freeze: pd.Timestamp | None = None) -> pd.DataFrame:
     p = pd.concat([approvals(load("DisasterDeclarationsSummaries")),
                    denials(load("DeclarationDenials"))], ignore_index=True)
+    freeze = freeze_date() if freeze is None else freeze
+    if freeze is not None:
+        p = p[p.decision_date <= freeze].copy()
     if p.request_number.duplicated().any():
         raise ValueError("request_number appears in both approvals and denials")
 
@@ -176,6 +203,7 @@ def main() -> None:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     p.to_parquet(OUT, index=False)
     print(summarize(p))
+    print(f"data freeze: decisions to {freeze_date().date() if freeze_date() is not None else 'latest'}")
     print(f"-> {OUT}")
 
 

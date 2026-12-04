@@ -173,7 +173,7 @@ def timing_pa_check(d: pd.DataFrame) -> pd.DataFrame:
     """Time to approval among approved requests, with FEMA PA obligations as the damage control."""
     terms = POLITICAL + ["log_pa_ratio", "log_deaths", "log_counties"]
     c = tm.cox_sample(d)
-    c = c[(c.approved == 1) & c.prog_pa.astype(bool)].dropna(subset=terms)
+    c = c[(c.approved == 1) & c.pa_fed_2025.notna()].dropna(subset=terms)   # PA recorded (flag not used; P26)
     rows = []
     for dmg, tt in (("NOAA (main)", POLITICAL + ap.DAMAGE), ("FEMA PA obligations", terms)):
         m, _ = tm.fit_cox(c, "approval", ["admin", "region"], tt)

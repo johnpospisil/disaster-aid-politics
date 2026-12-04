@@ -11,7 +11,15 @@ pytestmark = pytest.mark.skipif(not of.MANIFEST.exists(), reason="run make inges
 
 @pytest.fixture(scope="module")
 def p():
-    return rq.build()
+    return rq.build(freeze=pd.Timestamp.max)      # everything downloaded, to compare with the sources
+
+
+def test_default_build_is_frozen_at_the_release_cut(monkeypatch):
+    monkeypatch.delenv("DAP_FREEZE", raising=False)
+    f = rq.build()
+    assert f.decision_date.max() <= pd.Timestamp(rq.RELEASE_FREEZE)
+    monkeypatch.setenv("DAP_FREEZE", "latest")
+    assert rq.freeze_date() is None
 
 
 def test_one_row_per_request(p):

@@ -144,7 +144,11 @@ def match_noaa(req: pd.DataFrame, noaa: pd.DataFrame) -> pd.DataFrame:
 def pa_obligations() -> pd.DataFrame:
     """Federal PA obligations per disaster, in 2025 $ (deflated by declaration year)."""
     pa = load_fema("PublicAssistanceFundedProjectsDetails")[["disasterNumber", "declarationDate",
-                                                             "federalShareObligated"]]
+                                                             "federalShareObligated", "firstObligationDate"]]
+    cut = rq.pa_freeze_date()          # data freeze: projects first obligated after the cut are left out
+    if cut is not None:
+        first = pd.to_datetime(pa.firstObligationDate, utc=True).dt.tz_localize(None)
+        pa = pa[first.isna() | (first <= cut + pd.Timedelta(days=1) - pd.Timedelta(seconds=1))]
     year = pd.to_datetime(pa.declarationDate, utc=True).dt.year
     pa = pa.assign(pa_fed_2025=th.to_real(pa.federalShareObligated.fillna(0).to_numpy(), year.to_numpy()))
     g = pa.groupby("disasterNumber").agg(pa_fed_2025=("pa_fed_2025", "sum"), pa_projects=("pa_fed_2025", "size"))

@@ -75,65 +75,65 @@ req_2020      56.0  0.029               NaN
 
 == PA dollars (PPML, %): pooled, one change at a time ==
   Swing state (margin < 5 pts)
-    swing: Margin < 5 (main)                             -14% [-61%, +87%] p=0.701  n=1329
-    swing: Margin < 3                                    -12% [-44%, +40%] p=0.595  n=1329
-    swing: Margin < 10                                   +1% [-25%, +36%] p=0.944  n=1329
-    swing: Two-party 46–54%                              +10% [-16%, +45%] p=0.483  n=1329
-    swing: Two-election avg < 5                          +19% [-18%, +74%] p=0.356  n=1329
-    swing: Flipped in last two                           -9% [-29%, +15%] p=0.427  n=1329
-    damage: NOAA property only                           -15% [-61%, +88%] p=0.691  n=1312
-    damage: Other functional form                        -15% [-60%, +80%] p=0.663  n=1329
-    damage: No dollars: deaths, counties, events         -14% [-61%, +88%] p=0.701  n=1329
-    sample: Without catastrophes                         +27% [-25%, +113%] p=0.375  n=1268
-    sample: Without 2020                                 -9% [-60%, +108%] p=0.822  n=1282
+    swing: Margin < 5 (main)                             -18% [-62%, +76%] p=0.609  n=1392
+    swing: Margin < 3                                    -14% [-46%, +38%] p=0.544  n=1392
+    swing: Margin < 10                                   -3% [-28%, +32%] p=0.863  n=1392
+    swing: Two-party 46–54%                              +6% [-22%, +43%] p=0.729  n=1392
+    swing: Two-election avg < 5                          +15% [-24%, +75%] p=0.501  n=1392
+    swing: Flipped in last two                           -9% [-27%, +14%] p=0.420  n=1392
+    damage: NOAA property only                           -19% [-63%, +78%] p=0.602  n=1375
+    damage: Other functional form                        -18% [-61%, +70%] p=0.586  n=1392
+    damage: No dollars: deaths, counties, events         -19% [-63%, +78%] p=0.598  n=1392
+    sample: Without catastrophes                         +20% [-27%, +99%] p=0.473  n=1328
+    sample: Without 2020                                 -13% [-62%, +95%] p=0.728  n=1345
   Governor in president's party
-    swing: Margin < 5 (main)                             +34% [+9%, +64%] p=0.005  n=1329
-    swing: Margin < 3                                    +36% [+11%, +67%] p=0.004  n=1329
-    swing: Margin < 10                                   +34% [+9%, +64%] p=0.006  n=1329
-    swing: Two-party 46–54%                              +34% [+9%, +64%] p=0.005  n=1329
-    swing: Two-election avg < 5                          +33% [+9%, +63%] p=0.005  n=1329
-    swing: Flipped in last two                           +32% [+7%, +64%] p=0.011  n=1329
-    damage: NOAA property only                           +35% [+10%, +65%] p=0.004  n=1312
-    damage: Other functional form                        +30% [+7%, +59%] p=0.010  n=1329
-    damage: No dollars: deaths, counties, events         +34% [+3%, +75%] p=0.029  n=1329
-    sample: Without catastrophes                         +11% [-14%, +43%] p=0.443  n=1268
-    sample: Without 2020                                 +28% [+4%, +58%] p=0.019  n=1282
+    swing: Margin < 5 (main)                             +33% [+8%, +63%] p=0.006  n=1392
+    swing: Margin < 3                                    +35% [+10%, +65%] p=0.004  n=1392
+    swing: Margin < 10                                   +33% [+8%, +64%] p=0.008  n=1392
+    swing: Two-party 46–54%                              +32% [+8%, +62%] p=0.007  n=1392
+    swing: Two-election avg < 5                          +32% [+7%, +62%] p=0.008  n=1392
+    swing: Flipped in last two                           +31% [+6%, +62%] p=0.014  n=1392
+    damage: NOAA property only                           +34% [+9%, +64%] p=0.005  n=1375
+    damage: Other functional form                        +29% [+6%, +57%] p=0.012  n=1392
+    damage: No dollars: deaths, counties, events         +33% [+2%, +73%] p=0.036  n=1392
+    sample: Without catastrophes                         +9% [-15%, +39%] p=0.508  n=1328
+    sample: Without 2020                                 +28% [+4%, +57%] p=0.019  n=1345
   State voted for president's party
-    swing: Margin < 5 (main)                             -6% [-20%, +10%] p=0.449  n=1329
-    swing: Margin < 3                                    -5% [-19%, +12%] p=0.536  n=1329
-    swing: Margin < 10                                   -5% [-20%, +11%] p=0.501  n=1329
-    swing: Two-party 46–54%                              -5% [-19%, +12%] p=0.533  n=1329
-    swing: Two-election avg < 5                          -5% [-19%, +12%] p=0.535  n=1329
-    swing: Flipped in last two                           -3% [-20%, +16%] p=0.712  n=1329
-    damage: NOAA property only                           -6% [-20%, +10%] p=0.438  n=1312
-    damage: Other functional form                        -6% [-20%, +11%] p=0.465  n=1329
-    damage: No dollars: deaths, counties, events         -10% [-29%, +15%] p=0.418  n=1329
-    sample: Without catastrophes                         -5% [-25%, +19%] p=0.638  n=1268
-    sample: Without 2020                                 -5% [-18%, +10%] p=0.485  n=1282
+    swing: Margin < 5 (main)                             -3% [-18%, +14%] p=0.676  n=1392
+    swing: Margin < 3                                    -2% [-17%, +16%] p=0.804  n=1392
+    swing: Margin < 10                                   -3% [-18%, +15%] p=0.737  n=1392
+    swing: Two-party 46–54%                              -2% [-17%, +16%] p=0.787  n=1392
+    swing: Two-election avg < 5                          -2% [-17%, +15%] p=0.779  n=1392
+    swing: Flipped in last two                           -0% [-17%, +20%] p=0.961  n=1392
+    damage: NOAA property only                           -4% [-18%, +14%] p=0.665  n=1375
+    damage: Other functional form                        -4% [-19%, +14%] p=0.644  n=1392
+    damage: No dollars: deaths, counties, events         -7% [-28%, +19%] p=0.562  n=1392
+    sample: Without catastrophes                         -2% [-22%, +24%] p=0.888  n=1328
+    sample: Without 2020                                 -3% [-17%, +14%] p=0.747  n=1345
   Senator on a FEMA committee
-    swing: Margin < 5 (main)                             +34% [+0%, +79%] p=0.050  n=1329
-    swing: Margin < 3                                    +30% [-9%, +87%] p=0.149  n=1329
-    swing: Margin < 10                                   +30% [-12%, +93%] p=0.194  n=1329
-    swing: Two-party 46–54%                              +30% [-11%, +90%] p=0.169  n=1329
-    swing: Two-election avg < 5                          +28% [-11%, +85%] p=0.188  n=1329
-    swing: Flipped in last two                           +29% [-11%, +88%] p=0.175  n=1329
-    damage: NOAA property only                           +34% [+0%, +79%] p=0.048  n=1312
-    damage: Other functional form                        +32% [-2%, +78%] p=0.066  n=1329
-    damage: No dollars: deaths, counties, events         +41% [+1%, +97%] p=0.042  n=1329
-    sample: Without catastrophes                         +26% [-6%, +69%] p=0.119  n=1268
-    sample: Without 2020                                 +27% [-4%, +68%] p=0.096  n=1282
+    swing: Margin < 5 (main)                             +37% [+3%, +83%] p=0.032  n=1392
+    swing: Margin < 3                                    +32% [-8%, +90%] p=0.136  n=1392
+    swing: Margin < 10                                   +31% [-12%, +94%] p=0.188  n=1392
+    swing: Two-party 46–54%                              +31% [-10%, +93%] p=0.161  n=1392
+    swing: Two-election avg < 5                          +30% [-11%, +89%] p=0.175  n=1392
+    swing: Flipped in last two                           +31% [-10%, +91%] p=0.162  n=1392
+    damage: NOAA property only                           +37% [+3%, +83%] p=0.030  n=1375
+    damage: Other functional form                        +35% [+0%, +80%] p=0.047  n=1392
+    damage: No dollars: deaths, counties, events         +44% [+4%, +100%] p=0.026  n=1392
+    sample: Without catastrophes                         +29% [-2%, +71%] p=0.071  n=1328
+    sample: Without 2020                                 +30% [-1%, +71%] p=0.062  n=1345
   Presidential election year
-    swing: Margin < 5 (main)                             +46% [+23%, +73%] p=0.000  n=1329
-    swing: Margin < 3                                    +46% [+23%, +74%] p=0.000  n=1329
-    swing: Margin < 10                                   +45% [+21%, +73%] p=0.000  n=1329
-    swing: Two-party 46–54%                              +45% [+21%, +73%] p=0.000  n=1329
-    swing: Two-election avg < 5                          +44% [+21%, +73%] p=0.000  n=1329
-    swing: Flipped in last two                           +43% [+20%, +71%] p=0.000  n=1329
-    damage: NOAA property only                           +45% [+22%, +73%] p=0.000  n=1312
-    damage: Other functional form                        +49% [+24%, +80%] p=0.000  n=1329
-    damage: No dollars: deaths, counties, events         +35% [+15%, +59%] p=0.000  n=1329
-    sample: Without catastrophes                         +35% [+7%, +70%] p=0.011  n=1268
-    sample: Without 2020                                 +53% [+26%, +86%] p=0.000  n=1282
+    swing: Margin < 5 (main)                             +44% [+21%, +70%] p=0.000  n=1392
+    swing: Margin < 3                                    +44% [+21%, +71%] p=0.000  n=1392
+    swing: Margin < 10                                   +42% [+19%, +71%] p=0.000  n=1392
+    swing: Two-party 46–54%                              +42% [+19%, +70%] p=0.000  n=1392
+    swing: Two-election avg < 5                          +42% [+19%, +70%] p=0.000  n=1392
+    swing: Flipped in last two                           +41% [+18%, +69%] p=0.000  n=1392
+    damage: NOAA property only                           +43% [+21%, +70%] p=0.000  n=1375
+    damage: Other functional form                        +48% [+23%, +78%] p=0.000  n=1392
+    damage: No dollars: deaths, counties, events         +33% [+13%, +55%] p=0.000  n=1392
+    sample: Without catastrophes                         +35% [+6%, +71%] p=0.013  n=1328
+    sample: Without 2020                                 +51% [+24%, +82%] p=0.000  n=1345
 
 == Time to decision (HR): pooled, one change at a time ==
   Swing state (margin < 5 pts)
@@ -203,10 +203,10 @@ req_2020      56.0  0.029               NaN
     Obama     swing                    survives Holm in 1 of 11 variants
     Trump I   pres_election_year       survives Holm in 1 of 11 variants
     Trump II  sen_on_fema_committee    survives Holm in 1 of 11 variants
-  PA dollars (PPML, %): 60 of 319 with p<0.05; 20 survive Holm
+  PA dollars (PPML, %): 55 of 319 with p<0.05; 19 survive Holm
     Biden     gov_copartisan           survives Holm in 9 of 11 variants
+    Bush 43   swing                    survives Holm in 1 of 11 variants
     Obama     gov_copartisan           survives Holm in 9 of 11 variants
-    Trump II  swing                    survives Holm in 2 of 11 variants
   Time to decision (HR): 67 of 309 with p<0.05; 10 survive Holm
     Biden     state_won_by_pres_party  survives Holm in 3 of 11 variants
     Obama     swing                    survives Holm in 1 of 11 variants
@@ -215,23 +215,23 @@ req_2020      56.0  0.029               NaN
 == Specification curve (swing def × damage × sample) ==
   Approval (AME, pts)      gov_copartisan  n_specs=96  median=+3.53  range=[+2.89, +4.25]  share same sign as median=100%  share p<0.05=52%
   Approval (AME, pts)      swing           n_specs=96  median=-4.11  range=[-6.66, +1.22]  share same sign as median=88%  share p<0.05=2%
-  PA dollars (PPML, %)     gov_copartisan  n_specs=96  median=+17.34  range=[+2.45, +36.79]  share same sign as median=100%  share p<0.05=42%
-  PA dollars (PPML, %)     swing           n_specs=96  median=+6.24  range=[-25.33, +38.42]  share same sign as median=62%  share p<0.05=1%
+  PA dollars (PPML, %)     gov_copartisan  n_specs=96  median=+16.17  range=[+1.86, +35.60]  share same sign as median=100%  share p<0.05=42%
+  PA dollars (PPML, %)     swing           n_specs=96  median=+3.11  range=[-24.89, +32.06]  share same sign as median=56%  share p<0.05=1%
   Time to decision (HR)    gov_copartisan  n_specs=96  median=+0.98  range=[+0.95, +1.02]  share same sign as median=80%  share p<0.05=0%
   Time to decision (HR)    swing           n_specs=96  median=+0.92  range=[+0.85, +0.99]  share same sign as median=100%  share p<0.05=2%
 
 == Time to approval among approved requests: NOAA vs FEMA PA damage control ==
                       term    est     lo     hi      p            model               damage     n
-0                    swing  1.116  0.949  1.312  0.185  timing_approved          NOAA (main)  1307
-1           gov_copartisan  0.977  0.843  1.133  0.758  timing_approved          NOAA (main)  1307
-2  state_won_by_pres_party  1.069  0.932  1.227  0.338  timing_approved          NOAA (main)  1307
-3    sen_on_fema_committee  1.010  0.873  1.169  0.894  timing_approved          NOAA (main)  1307
-4       pres_election_year  0.916  0.792  1.060  0.241  timing_approved          NOAA (main)  1307
-5                    swing  1.109  0.935  1.316  0.234  timing_approved  FEMA PA obligations  1307
-6           gov_copartisan  1.000  0.862  1.160  0.998  timing_approved  FEMA PA obligations  1307
-7  state_won_by_pres_party  1.069  0.932  1.225  0.340  timing_approved  FEMA PA obligations  1307
-8    sen_on_fema_committee  0.941  0.820  1.081  0.390  timing_approved  FEMA PA obligations  1307
-9       pres_election_year  0.934  0.812  1.075  0.344  timing_approved  FEMA PA obligations  1307
+0                    swing  1.123  0.953  1.324  0.166  timing_approved          NOAA (main)  1369
+1           gov_copartisan  0.972  0.841  1.124  0.703  timing_approved          NOAA (main)  1369
+2  state_won_by_pres_party  1.056  0.928  1.201  0.408  timing_approved          NOAA (main)  1369
+3    sen_on_fema_committee  0.999  0.856  1.165  0.988  timing_approved          NOAA (main)  1369
+4       pres_election_year  0.910  0.784  1.058  0.220  timing_approved          NOAA (main)  1369
+5                    swing  1.115  0.939  1.325  0.215  timing_approved  FEMA PA obligations  1369
+6           gov_copartisan  0.996  0.861  1.153  0.962  timing_approved  FEMA PA obligations  1369
+7  state_won_by_pres_party  1.057  0.930  1.200  0.397  timing_approved  FEMA PA obligations  1369
+8    sen_on_fema_committee  0.946  0.813  1.100  0.468  timing_approved  FEMA PA obligations  1369
+9       pres_election_year  0.929  0.804  1.074  0.323  timing_approved  FEMA PA obligations  1369
 
 == COVID-19 and the descriptive by-administration tables ==
        admin  requests  median_days  decided_30d  approval_rate  n_all_requests               set

@@ -79,3 +79,7 @@ Figures were checked in P21: colour-vision validation, finding-stating titles, s
 - Damage-controlled comparisons cover 1996–2026 (aid 1999–2026). Clinton's window is partial, and Trump II's ends at the October 2026 data cut.
 - Pending requests are not observed, so recent waits are understated and recent approval rates may move.
 - In 2025–26, governor party overlaps with region, so the two cannot be fully separated within one administration.
+
+## Addendum (P26, 2026-12-04)
+
+The from-scratch rebuild for the release found a bug in the request panel: program flags (IH, IA, PA, HM) were taken from the first county row of each declaration instead of "declared for any area". Fixing it added 63 declarations with recorded Public Assistance to the aid-dollar sample (1,329 → 1,392; $162 bn → $164 bn). The aid estimates moved slightly, and no conclusion changed: co-partisan governor +34% → +33%; without the 10 largest +14% → +13% (still n.s.); equal weights +4% → +1%; election year +46% → +44% (+35% without catastrophes, unchanged); the same three by-administration estimates survive Benjamini–Hochberg, now each failing after dropping 1–2 events (was 1–3); national PA per NOAA dollar 25¢ → 24¢. Approval, timing, threshold and 2025–26 results do not use the flags and are unchanged. The report now computes these numbers from the tables, the validator and pinned tests carry the new values, and the reviewer memo was updated. All 116 claims pass.

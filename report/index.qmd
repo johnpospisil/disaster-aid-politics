@@ -106,6 +106,12 @@ REG_BOTH = f"{_both.loc['other party', 'rate']:.0%} vs {_both.loc['co-partisan',
 REG_129 = f"{int(_r129.loc['other party', 'approved'])} times out of {int(_r129.loc['other party', 'requests'])}"
 REG_129_CO = int(_r129.loc["co-partisan", "requests"]) if "co-partisan" in _r129.index else 0
 SW = byg.loc["state_won_by_pres_party"]
+_sa = read("p16_state_aid")
+PA_CAP = f"{int(_sa.declarations.sum()):,} declarations and ${_sa.pa_2025.sum() / 1e9:.0f} billion"
+_oat = read("p19_oat")
+EL_NOCAT = _oat[(_oat.model == "ppml") & (_oat.admin == "Pooled") & (_oat["sample"] == "no_cat")
+                & (_oat.term == "pres_election_year")].est.iloc[0]
+pct0 = lambda v: minus(f"{v:+.0f}%")
 ob = e_appr.loc["Obama"]
 OB_ALL = f"{ob.observed:.0%} vs {ob.expected:.0%}"
 OB_CO = f"{ob.copartisan_observed:.0%} vs {ob.copartisan_expected:.0%}, interval {ob.copartisan_lo * 100:.0f}–{ob.copartisan_hi:.0%}"
@@ -201,7 +207,7 @@ Requests were approved 85% of the time from 1996 to 2026. Each log unit of damag
 
 ```{python}
 #| label: tbl-ppml
-#| tbl-cap: "Federal Public Assistance dollars, approved declarations 1999–2026 (n = 1,329; $162 bn, 2025 $): % difference in expected dollars"
+#| tbl-cap: "Federal Public Assistance dollars, approved declarations 1999–2026 (2025 $): % difference in expected dollars"
 rows = []
 for k in ["gov_copartisan", "pres_election_year", "sen_on_fema_committee", "swing", "state_won_by_pres_party"]:
     rows.append({"Variable": LABEL[k],
@@ -211,9 +217,9 @@ for k in ["gov_copartisan", "pres_election_year", "sen_on_fema_committee", "swin
 md_table(pd.DataFrame(rows))
 ```
 
-Public Assistance is extremely concentrated: the largest 1% of declarations hold half of all dollars, and Katrina (Louisiana) and Sandy (New York) alone hold about a quarter. In a dollar-weighted model, co-partisan governors' states receive about a third more PA for the same recorded damage. That gap falls to +14% (not significant) without the ten largest declarations, and to +4% when every declaration counts equally.
+The model covers `{python} PA_CAP` of federal PA (2025 $). Public Assistance is extremely concentrated: the largest 1% of declarations hold half of all dollars, and Katrina (Louisiana) and Sandy (New York) alone hold about a quarter. In a dollar-weighted model, co-partisan governors' states receive about a third more PA for the same recorded damage. That gap falls to `{python} pct0(trim.loc['gov_copartisan', 'pct'])` (not significant) without the ten largest declarations, and to `{python} pct0(logols.loc['gov_copartisan', 'pct'])` when every declaration counts equally.
 
-The catastrophes behind it come from administrations of both parties: Sandy in New York under Obama, and Katrina in Mississippi, Ike and Harvey in Texas, Irma and Michael in Florida, Ida in Louisiana and Helene in North Carolina. They are also events NOAA under-records, so the political variables partly absorb mismeasured damage. The election-year gap is more persistent (+46%, and +35% without catastrophes). Several of the costliest hurricane seasons fell in election years, and the data cannot separate a weather calendar from an election calendar.
+The catastrophes behind it come from administrations of both parties: Sandy in New York under Obama, and Katrina in Mississippi, Ike and Harvey in Texas, Irma and Michael in Florida, Ida in Louisiana and Helene in North Carolina. They are also events NOAA under-records, so the political variables partly absorb mismeasured damage. The election-year gap is more persistent (`{python} pct0(ppml.loc['pres_election_year', 'pct'])`, and `{python} pct0(EL_NOCAT)` without catastrophes). Several of the costliest hurricane seasons fell in election years, and the data cannot separate a weather calendar from an election calendar.
 
 ![Federal PA per dollar of NOAA-recorded damage ranges from 2¢ (Arizona) to $3.89 (New York). High values mostly mark catastrophes NOAA under-recorded.](../reports/figures/chart4_aid_map.png){#fig-map}
 

@@ -48,7 +48,9 @@ TRIM_TOP = 10
 def sample(d: pd.DataFrame | None = None) -> pd.DataFrame:
     d = pd.read_parquet(po.OUT) if d is None else d
     w = d[(d.request_year >= START_YEAR) & (d.request_type == "major_disaster") & d.state_or_dc & ~d.tribal
-          & (d.approved == 1) & d.prog_pa & d.pa_fed_2025.notna() & d.noaa_hazard_covered].copy()
+          & (d.approved == 1) & d.pa_fed_2025.notna() & d.noaa_hazard_covered].copy()
+    # Sample = declarations with PA obligations recorded. FEMA's paProgramDeclared flag is not used: it was false for
+    # 68 major disasters with PA obligations in the release data, and FEMA has since corrected some (P26).
     w["pa_musd"] = w.pa_fed_2025 / 1e6
     w["log_dmg"] = np.log1p(w.noaa_dmg_2025.clip(lower=0))
     w["noaa_zero"] = (w.noaa_dmg_2025 <= 0).astype(int)

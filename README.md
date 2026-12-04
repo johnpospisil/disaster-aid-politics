@@ -35,7 +35,9 @@ make all     # download → build → models → figures → report → app → 
 make test    # pytest: data, models, figures and every number quoted in the report
 ```
 
-BUILD_NOTE
+A from-scratch run (fresh clone, empty `data/`) downloads about 570 MB, uses about 1.5 GB of disk including the Python environment, and took about 5 minutes end to end on a recent Mac with a fast connection; with downloads cached, rebuilding everything after them takes under 3 minutes.
+
+**Data freeze.** OpenFEMA keeps publishing new decisions, so the build keeps only decisions made on or before 26 November 2026, and Public Assistance projects first obligated by 1 December 2026, the cut of the data this release was built from. A rebuild from a later download therefore reproduces the release and passes the pinned tests. To update the analysis to the latest data, run `DAP_FREEZE=latest make all` (or give a date) and re-pin the tests; see [DATA.md](DATA.md).
 
 | Command | What it does |
 |---|---|

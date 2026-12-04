@@ -45,7 +45,7 @@ def test_main_spec_reproduces_published_models(d):
     a = rb.fit("approval", v)
     assert a.n.iloc[0] == 1924 and _get(a, "gov_copartisan").est == pytest.approx(3.29, abs=0.01)
     p = rb.fit("ppml", v)
-    assert p.n.iloc[0] == 1329 and _get(p, "gov_copartisan").est == pytest.approx(34.0, abs=0.1)
+    assert p.n.iloc[0] == 1392 and _get(p, "gov_copartisan").est == pytest.approx(32.9, abs=0.1)
     t = rb.fit("timing", v)
     assert t.n.iloc[0] == 1917 and _get(t, "pres_election_year").est == pytest.approx(0.868, abs=0.001)
 

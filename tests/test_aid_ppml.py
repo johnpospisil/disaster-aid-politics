@@ -30,14 +30,14 @@ def res():
 @needs
 def test_sample(res):
     a = res["pooled"].attrs
-    assert a["n"] == 1329 and a["years"] == (1999, 2026)
+    assert a["n"] == 1392 and a["years"] == (1999, 2026)
     assert 150 < a["total_busd"] < 175
 
 
 @needs
 @pytest.mark.parametrize("spec,var,pct", [
-    ("pooled", "gov_copartisan", 34.0), ("pooled", "pres_election_year", 45.6), ("pooled", "swing", -14.1),
-    ("trim", "gov_copartisan", 13.8), ("log_ols", "gov_copartisan", 4.1),
+    ("pooled", "gov_copartisan", 32.9), ("pooled", "pres_election_year", 43.8), ("pooled", "swing", -18.1),
+    ("trim", "gov_copartisan", 12.9), ("log_ols", "gov_copartisan", 1.2),   # re-pinned in P26 (program-flag fix)
 ])
 def test_pinned(res, spec, var, pct):
     assert res[spec].loc[var, "pct"] == pytest.approx(pct, abs=0.2)
