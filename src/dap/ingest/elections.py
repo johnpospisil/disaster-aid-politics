@@ -19,10 +19,13 @@ Presidents come from data/reference/presidents.csv. Run with `python -m dap.inge
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import tempfile
 from pathlib import Path
 
+import certifi
 import pandas as pd
 import requests
 import yaml
@@ -36,6 +39,12 @@ UA = {"User-Agent": "dap-research/0.1 (academic project)"}
 MEDSL_FILE_ID = 13887042  # 1976-2024-president.csv, MEDSL U.S. President 1976–2024, doi:10.7910/DVN/42MVDX
 VOTEVIEW = "https://voteview.com/static/data/out/members/HSall_members.csv"
 CSPP = "https://ippsr.msu.edu/sites/default/files/cspp/correlates2-6.csv"
+# ippsr.msu.edu does not send its intermediate certificate, so strict TLS verification fails. The missing
+# intermediate (Sectigo Public Server Authentication CA DV R36, from the AIA URL in the site certificate,
+# http://crt.sectigo.com/SectigoPublicServerAuthenticationCADVR36.crt) is added to certifi's bundle, and
+# the file is pinned by SHA-256 so a rebuild uses exactly the bytes this release was built from.
+CSPP_INTERMEDIATE = REF / "certs" / "sectigo_dv_r36.pem"
+CSPP_SHA256 = "2d1afcf52987c40a134d4661f71c225e74e329ad1780775ea2c6ffdbca75e362"
 STEWART_SENATE = "http://web.mit.edu/cstewart/www/data/senate_assignments_103-115-3.xls"
 LEGISLATORS = "unitedstates/congress-legislators"
 SNAPSHOTS = {116: "2019-06-01", 117: "2021-06-01", 118: "2023-06-01", 119: "2025-06-01"}
@@ -78,6 +87,22 @@ def _cached(name: str, url: str, **kw) -> bytes:
     return p.read_bytes()
 
 
+def _ca_bundle_with(extra: Path) -> str:
+    """certifi's CA bundle plus one extra certificate, as a temporary file for `requests(verify=...)`."""
+    with tempfile.NamedTemporaryFile("w", suffix=".pem", delete=False) as f:
+        f.write(Path(certifi.where()).read_text() + "\n" + extra.read_text())
+    return f.name
+
+
+def _cspp_raw() -> bytes:
+    raw = _cached("correlates2-6.csv", CSPP, verify=_ca_bundle_with(CSPP_INTERMEDIATE))
+    digest = hashlib.sha256(raw).hexdigest()
+    if digest != CSPP_SHA256:
+        raise ValueError(f"CSPP file changed: sha256 {digest}, expected {CSPP_SHA256}. Check the new version "
+                         "before updating CSPP_SHA256.")
+    return raw
+
+
 def congress_start(congress: int) -> pd.Timestamp:
     return pd.Timestamp(f"{1787 + 2 * congress}-01-03")
 
@@ -110,7 +135,7 @@ def pres_margins() -> pd.DataFrame:
 
 # ---------- governors ----------
 def governors_cspp() -> pd.DataFrame:
-    raw = _cached("correlates2-6.csv", CSPP)
+    raw = _cspp_raw()
     d = pd.read_csv(io.BytesIO(raw), low_memory=False, encoding="latin-1",
                     usecols=["year", "st", "govname1", "govparty_c"])
     d = d[d.year.between(1980, WIKIDATA_START.year - 1) & d.st.isin(STATE_ABBR.values())]

@@ -299,6 +299,7 @@ name = "dap"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "certifi" },
     { name = "geopandas" },
     { name = "lifelines" },
     { name = "matplotlib" },
@@ -325,6 +326,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "certifi", specifier = ">=2026.11.20" },
     { name = "geopandas", specifier = ">=1.0" },
     { name = "lifelines", specifier = ">=0.29" },
     { name = "matplotlib", specifier = ">=3.9" },

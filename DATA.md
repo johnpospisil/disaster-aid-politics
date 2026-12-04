@@ -1,13 +1,15 @@
 # DATA.md: sources and provenance
 
 For each dataset, record the source URL, the retrieval date, coverage, row counts, the license, and any known gaps.
-OpenFEMA and NOAA data are U.S. federal government works (public domain).
+OpenFEMA and NOAA data are U.S. federal government works (public domain). Licenses and terms for every source are listed under [Licenses and terms of use](#licenses-and-terms-of-use) below the table.
+
+**Rebuilding.** Every dataset below except the hand-curated reference tables is downloaded by a script and cached in `data/raw/` (git-ignored). `make all` re-downloads anything missing and rebuilds `data/interim/`, `data/processed/`, the tables, the figures, the report, the state explorer data and the validation check. The retrieval dates below are those of the build this release was made from; a later rebuild picks up OpenFEMA's and NOAA's latest revisions, so counts for recent years can change.
 
 | Dataset | Source | Retrieved | Coverage | Rows | Notes |
 |---|---|---|---|---|---|
 | OpenFEMA Disaster Declarations Summaries (v2) | `https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries.parquet` | 2026-12-01 | declared 1953-05-02 → 2026-11-26 | 70,620 (declaration × area); 5,289 unique disasters (2,950 DR, 661 EM, 1,678 FM) | Refreshed 2026-11-18 |
 | OpenFEMA FEMA Web Disaster Declarations (v1) | `https://www.fema.gov/api/open/v1/FemaWebDisasterDeclarations.parquet` | 2026-12-01 | 1953 → 2026-11-26 | 5,294 (one per declaration) | Refreshed 2026-11-18 |
-| OpenFEMA Declaration Denials (v1) | `https://www.fema.gov/api/open/v1/DeclarationDenials.parquet` | 2026-12-01 | 1953–2026-07 | 1,303 (881 Major Disaster, 422 Emergency) | All `Turndown`; 26 tribal; 58 states/territories |
+| OpenFEMA Declaration Denials (v1) | `https://www.fema.gov/api/open/v1/DeclarationDenials.parquet` | 2026-12-01 | requested 1953 → 2026-07-21; decided → 2026-10-07 | 1,303 (881 Major Disaster, 422 Emergency) | All `Turndown`; 26 tribal; 58 states/territories |
 | OpenFEMA PA Funded Projects Details (v2) | `https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails.parquet` | 2026-12-01 | declared 1998-08-26 → 2026-10-27 | 852,151 projects; 1,811 disasters | $286.0 bn federal share obligated (nominal); 92 MB |
 | OpenFEMA Housing Assistance Owners (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceOwners.parquet` | 2026-12-01 | declared 2002 → 2026 | 161,236 (disaster × zip); 639 disasters | Refreshed 2026-12-01 |
 | OpenFEMA Housing Assistance Renters (v2), IA | `https://www.fema.gov/api/open/v2/HousingAssistanceRenters.parquet` | 2026-12-01 | declared 2002 → 2026 | 148,750 (disaster × zip); 638 disasters | Refreshed 2026-12-01 |
@@ -21,6 +23,25 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain).
 | Senate delegations | Voteview HSall_members.csv → `data/interim/senate_delegation.parquet` | 2026-12-02 | 96th–119th Congress | 1,200 | |
 | Senate committee seats | Stewart & Woon senate_assignments_103-115-3.xls (103rd–115th) + unitedstates/congress-legislators committee-membership-current.yaml snapshots (116th–119th) → `data/interim/senate_committees.parquet` | 2026-12-02 | 103rd–119th (1993–2026) | 850 (50 × 17) | |
 | State boundaries (map) | Census cartographic boundary file `https://www2.census.gov/geo/tiger/GENZ2024/shp/cb_2024_us_state_20m.zip` → `data/raw/census/cb_2024_us_state_20m/` (cached by `dap.viz.maps`) | 2026-12-02 | 2024 vintage, 1:20M | 52 shapes (50 states, DC, PR) | Public domain; projected to USA Contiguous Albers (ESRI:102003), AK scaled 0.35 and moved into an inset |
+
+## Licenses and terms of use
+
+| Source | Terms | Attribution used here |
+|---|---|---|
+| OpenFEMA (Declarations Summaries, Web Declarations, Declaration Denials, PA Funded Projects, Housing Assistance) | U.S. government work, public domain. OpenFEMA's [terms and conditions](https://www.fema.gov/about/openfema/terms-conditions) ask products built on its data not to imply FEMA endorsement (exact wording to be checked there; the page refused automated access on 2026-12-03). | "This project uses data from FEMA's OpenFEMA, but is not endorsed by FEMA. FEMA cannot vouch for analyses derived from these data." |
+| NOAA NCEI Storm Events Database | U.S. government work, public domain | NOAA National Centers for Environmental Information, Storm Events Database |
+| Federal Register notices (per-capita indicators) | U.S. government work, public domain | Each row of `data/reference/pc_thresholds.csv` cites its notice |
+| BLS CPI-U (via FRED) | BLS data are public domain; FRED is the retrieval route | U.S. Bureau of Labor Statistics, CPI-U, series CUUR0000SA0 (FRED `CPIAUCNS`) |
+| Census population estimates and boundary files | U.S. government work, public domain | U.S. Census Bureau, Population Estimates Program; cartographic boundary files |
+| MEDSL U.S. President 1976–2024 | CC0 1.0 | MIT Election Data and Science Lab, doi:10.7910/DVN/42MVDX |
+| Correlates of State Policy (governor party, 1980–2011) | Free to use; IPPSR asks users to cite the dataset | Grossmann, Jordan, and McCrain, Correlates of State Policy Project, IPPSR, Michigan State University |
+| Wikidata (governors, 2012–2026) | CC0 1.0 | Wikidata |
+| Voteview (Senate members) | Free to use; citation requested | Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet, *Voteview: Congressional Roll-Call Votes Database* |
+| Stewart and Woon committee assignments (103rd–115th) | Free academic data; citation requested | Charles Stewart III and Jonathan Woon, Congressional Committee Assignments Data |
+| unitedstates/congress-legislators (116th–119th committees) | CC0 1.0 | The @unitedstates project |
+| News and policy sources for 2025–26 (AP, E&E News, Rumbach, Tennessee Lookout, BPC, NLC) | Cited and linked only; no text or data redistributed | See [2025–26 reporting](#202526-reporting-p20-retrieved-2026-12-02) |
+
+What the repository itself redistributes: the hand-curated tables in `data/reference/` (built from the public-domain and CC0 sources above, each row or file cited), the derived output tables in `reports/tables/`, and `app/data.json` (derived from the analysis table). Raw downloads are not committed.
 
 ## P02 access-check findings (2026-12-01)
 

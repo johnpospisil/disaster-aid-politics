@@ -22,7 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 T = ROOT / "reports" / "tables"
 OUT = ROOT / "reports" / "validation"
 REPORT = ROOT / "report" / "index.qmd"
-NEUTRAL_FILES = [REPORT, ROOT / "README.md", ROOT / "reports" / "figures" / "README.md", ROOT / "app" / "index.html"]
+NEUTRAL_FILES = [REPORT, ROOT / "README.md", ROOT / "reports" / "figures" / "README.md", ROOT / "app" / "index.html",
+                 ROOT / "reports" / "distribution" / "posts.md"]
 ADMINS = ap.ADMINS
 ALL_ADMINS = ["Carter", "Reagan", "Bush 41", *ADMINS]
 
