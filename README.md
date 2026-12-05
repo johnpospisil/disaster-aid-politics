@@ -13,7 +13,7 @@ When a disaster overwhelms a state, its governor asks the President for a federa
 
 Damage-controlled models cover 1996–2026, because NOAA recorded only hail, wind and tornadoes before 1996; aid models cover 1999–2026. All dollars are 2025 dollars (CPI-U). Data include decisions made up to 26 November 2026; requests still pending are not published by FEMA and so are not included.
 
-**Online:** [project site](https://johnpospisil.github.io/disaster-aid-politics/) · [report](https://johnpospisil.github.io/disaster-aid-politics/report/) · [state explorer](https://johnpospisil.github.io/disaster-aid-politics/explorer/) · [dataset](https://johnpospisil.github.io/disaster-aid-politics/data/) (live once the repository is public and GitHub Pages is on; see [Website](#website)).
+**Online:** [project site](https://johnpospisil.github.io/disaster-aid-politics/) · [report](https://johnpospisil.github.io/disaster-aid-politics/report/) · [state explorer](https://johnpospisil.github.io/disaster-aid-politics/explorer/) · [dataset](https://johnpospisil.github.io/disaster-aid-politics/data/).
 
 ## Outputs
 
@@ -60,7 +60,7 @@ A from-scratch run (fresh clone, empty `data/`) downloads about 570 MB, uses abo
 
 ## Website
 
-The site is static: a landing page ([site/index.html](site/index.html)), the rendered report, the state explorer and the dataset page. `make site` copies them into `_site/`, and [.github/workflows/pages.yml](.github/workflows/pages.yml) publishes that folder to GitHub Pages on each push that changes them. The rendered `report/index.html` is committed for this reason: rebuilding it needs the full data download. To switch it on, make the repository public, then choose Settings → Pages → Source: GitHub Actions and run the workflow once from the Actions tab. To preview locally: `make site && python3 -m http.server -d _site`.
+The site is static: a landing page ([site/index.html](site/index.html)), the rendered report, the state explorer and the dataset page. `make site` copies them into `_site/`, and [.github/workflows/pages.yml](.github/workflows/pages.yml) publishes that folder to GitHub Pages on each push that changes them. The rendered `report/index.html` is committed for this reason: rebuilding it needs the full data download. Pages is set to deploy from GitHub Actions; a manual run from the Actions tab redeploys without a push. To preview locally: `make site && python3 -m http.server -d _site`.
 
 ## Dataset
 

@@ -2,7 +2,7 @@
 
 Drafts for the channels in spec §9. Nothing here has been posted. Before posting:
 
-- The links below point to the project site (https://johnpospisil.github.io/disaster-aid-politics/) and the repository. They work only once the repository is public and GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions); until then they return 404. Open each one before posting.
+- The links below point to the project site (https://johnpospisil.github.io/disaster-aid-politics/) and the repository. All are live (checked 2026-12-04). Open each one before posting.
 - Wait for the political scientist's review (P25) if any finding changes.
 - Keep the wording neutral: associations, never intent; every administration described the same way.
 
