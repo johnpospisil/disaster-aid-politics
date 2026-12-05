@@ -1,4 +1,4 @@
-# Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026
+# Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026
 
 When a disaster overwhelms a state, its governor asks the President for a federal declaration. Does a state's political importance, or its governor's alignment with the president, predict whether that request is approved, how much aid follows and how fast, once damage is accounted for? This project tests that for every administration from 1980 to 2026, the same way for each. It uses every request on record, denials included: 4,914 major-disaster and emergency requests, of which 3,611 were approved and 1,303 turned down.
 

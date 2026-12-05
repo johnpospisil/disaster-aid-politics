@@ -1,6 +1,6 @@
 ---
-title: "Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026"
-subtitle: "Does a state's political importance, or its alignment with the president, predict whether its disaster requests are approved, how much aid follows and how fast, once damage is accounted for?"
+title: "Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026"
+subtitle: "Every request for a federal disaster declaration since 1980, including those turned down, compared with recorded damage and political context: approval, aid and wait times, for every administration the same way"
 date: 2026-12-02
 date-format: "D MMMM YYYY"
 format:

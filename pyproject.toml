@@ -1,7 +1,7 @@
 [project]
 name = "dap"
 version = "0.1.0"
-description = "Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026"
+description = "Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026"
 readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [

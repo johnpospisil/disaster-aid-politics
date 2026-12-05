@@ -191,14 +191,14 @@ def readme(d: pd.DataFrame, cb: pd.DataFrame) -> str:
     first, last = d.decision_date.min(), d.decision_date.max()
     cut = pd.Timestamp(rq.RELEASE_FREEZE)
     lines = [
-        "# Declared: request-level dataset of federal disaster declaration requests, 1953–2026",
+        "# Federal disaster declaration requests, 1953–2026: request-level dataset",
         "",
         f"Version {VERSION}. One row per governor's or tribal government's request for a Major Disaster or Emergency "
         f"declaration: **{n:,} requests, {n - den:,} approved and {den:,} turned down**, decided "
         f"{first:%-d %B %Y} to {last:%-d %B %Y}. Each request is linked to NOAA-recorded damage, state population, "
         "FEMA's statewide per-capita indicator, Federal Public Assistance dollars and the political context on the "
         "request and decision dates. It is the analysis table behind the report "
-        f"*Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026* ([report]({SITE}/report/), "
+        f"*Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026* ([report]({SITE}/report/), "
         f"[code]({REPO})).",
         "",
         "| File | Contents |",
@@ -297,7 +297,7 @@ code{{font-size:.9em}}
 </style>
 </head>
 <body><main>
-<p><a href="../">← Declared: project home</a></p>
+<p><a href="../">← Project home</a></p>
 <div class="dl"><a href="{name}.csv" download>CSV ({csv_mb:.1f} MB)</a><a href="{name}.parquet" download>Parquet ({pq_mb:.1f} MB)</a><a href="codebook.csv" download>Codebook (CSV)</a><a href="LICENSE">License</a></div>
 {body}
 </main></body>

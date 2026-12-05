@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this dataset or code, please cite it as below, and cite the underlying sources listed in DATA.md."
-title: "Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026"
+title: "Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026"
 abstract: >-
   Request-level data and code for every request for a U.S. federal Major Disaster or Emergency declaration on record
   (4,914 requests decided 1953 to 26 November 2026, including 1,303 turned down), linked to NOAA-recorded damage,

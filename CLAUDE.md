@@ -1,6 +1,6 @@
 # CLAUDE.md — Disaster Aid Politics (Project 28 / PO-5)
 
-Working title: *Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026*.
+Title: *Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026* (chosen 2026-12-04; working title was *Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026*).
 Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). Read it before starting any prompt.
 
 ## Working rules

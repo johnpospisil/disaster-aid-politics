@@ -1,6 +1,6 @@
-# Declared: request-level dataset of federal disaster declaration requests, 1953–2026
+# Federal disaster declaration requests, 1953–2026: request-level dataset
 
-Version 1.0.0. One row per governor's or tribal government's request for a Major Disaster or Emergency declaration: **4,914 requests, 3,611 approved and 1,303 turned down**, decided 2 May 1953 to 26 November 2026. Each request is linked to NOAA-recorded damage, state population, FEMA's statewide per-capita indicator, Federal Public Assistance dollars and the political context on the request and decision dates. It is the analysis table behind the report *Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026* ([report](https://johnpospisil.github.io/disaster-aid-politics/report/), [code](https://github.com/johnpospisil/disaster-aid-politics)).
+Version 1.0.0. One row per governor's or tribal government's request for a Major Disaster or Emergency declaration: **4,914 requests, 3,611 approved and 1,303 turned down**, decided 2 May 1953 to 26 November 2026. Each request is linked to NOAA-recorded damage, state population, FEMA's statewide per-capita indicator, Federal Public Assistance dollars and the political context on the request and decision dates. It is the analysis table behind the report *Damage or Politics? What Predicts Federal Disaster Declarations, 1980–2026* ([report](https://johnpospisil.github.io/disaster-aid-politics/report/), [code](https://github.com/johnpospisil/disaster-aid-politics)).
 
 | File | Contents |
 |---|---|
