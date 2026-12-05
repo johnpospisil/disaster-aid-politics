@@ -50,13 +50,16 @@ ADMIN_SHORT = {
 
 
 def president_on(dates: pd.Series) -> pd.DataFrame:
-    """President in office on each date (inauguration day belongs to the incoming president)."""
+    """President in office on each date (inauguration day belongs to the incoming president).
+
+    Dates before the first term in data/reference/presidents.csv (Carter, 20 January 1977) get no president,
+    rather than the earliest one listed.
+    """
     p = el.presidents()
     idx = np.searchsorted(p.start.to_numpy(), pd.to_datetime(dates).to_numpy(), side="right") - 1
-    idx = np.where(idx >= 0, idx, 0)
-    out = p.iloc[idx][["president", "party"]].reset_index(drop=True)
+    out = p.iloc[np.where(idx >= 0, idx, 0)][["president", "party"]].reset_index(drop=True)
     out.index = dates.index
-    out.loc[pd.to_datetime(dates).isna()] = None
+    out.loc[pd.to_datetime(dates).isna().to_numpy() | (idx < 0)] = None
     return out
 
 
@@ -89,7 +92,8 @@ def build() -> pd.DataFrame:
     pres = president_on(d.decision_date)
     d["president"], d["pres_party"] = pres.president, pres.party
     d["admin"] = d.president.map(ADMIN_SHORT)
-    d["admin_changed"] = president_on(req_date).president.ne(d.president) & d.request_date.notna()
+    d["admin_changed"] = (president_on(req_date).president.ne(d.president) & d.request_date.notna()
+                          & d.president.notna())
 
     d["prev_election"] = previous_pres_election(req_date)
     m = pd.read_parquet(el.INTERIM / "pres_margins.parquet")[["state", "year", "margin_dr", "winner"]]
@@ -99,11 +103,12 @@ def build() -> pd.DataFrame:
     for c in SWING_CUTOFFS:
         d[f"swing{c}"] = (d.abs_margin < c).astype("boolean").where(d.abs_margin.notna())
     d["swing"] = d.swing5
-    d["state_won_by_pres_party"] = (d.prev_winner == d.pres_party).astype("boolean").where(d.prev_winner.notna())
+    d["state_won_by_pres_party"] = ((d.prev_winner == d.pres_party).astype("boolean")
+                                    .where(d.prev_winner.notna() & d.pres_party.notna()))
 
     gov = pd.read_parquet(el.INTERIM / "governors.parquet")
     d["gov_party"] = el.governor_party_on(gov, d.state, req_date).to_numpy()
-    d["gov_copartisan"] = (d.gov_party == d.pres_party).astype("boolean").where(d.gov_party.notna())
+    d["gov_copartisan"] = (d.gov_party == d.pres_party).astype("boolean").where(d.gov_party.notna() & d.pres_party.notna())
 
     yr = d.decision_date.dt.year
     d["pres_election_year"] = yr % 4 == 0
@@ -115,7 +120,7 @@ def build() -> pd.DataFrame:
     d = d.merge(sd[["state", "congress", "sen_d", "sen_r", "sen_i"]], on=["state", "congress"], how="left")
     dem_caucus = d.sen_d + d.sen_i
     d["sen_copartisan"] = np.where(d.pres_party == "D", dem_caucus, d.sen_r)
-    d["sen_copartisan"] = d.sen_copartisan.where(d.sen_d.notna())
+    d["sen_copartisan"] = d.sen_copartisan.where(d.sen_d.notna() & d.pres_party.notna())
     sc = pd.read_parquet(el.INTERIM / "senate_committees.parquet").drop(columns="source")
     d = d.merge(sc, on=["state", "congress"], how="left")
     for c in ["sen_on_approps", "sen_on_hsgac", "sen_on_epw"]:

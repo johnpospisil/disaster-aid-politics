@@ -20,6 +20,7 @@ dependencies = [
     "tabulate>=0.10.0",
     "rddensity>=3.0",
     "certifi>=2026.11.20",
+    "mistune>=3",
 ]
 
 [dependency-groups]

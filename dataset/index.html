@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Data: federal disaster declaration requests, 1953–2026</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10191e);--ink:light-dark(#121212,#eef2f4);--ink2:light-dark(#5e6367,#9ba6ad);--rule:light-dark(#d9dee1,#2b3940);--link:light-dark(#1a66bd,#6fb0f5)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px max(5vw,18px) 64px}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;font-weight:600;line-height:1.15;letter-spacing:-.01em}
+h1{font-size:clamp(26px,3.6vw,38px)}
+a{color:var(--link)}
+.dl{display:flex;flex-wrap:wrap;gap:10px;margin:20px 0}
+.dl a{border:1px solid var(--rule);border-radius:6px;padding:8px 14px;text-decoration:none;font-weight:500}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:8px 0 20px}
+th,td{text-align:left;vertical-align:top;padding:6px 8px;border-bottom:1px solid var(--rule)}
+th{color:var(--ink2);font-weight:500;border-bottom-color:var(--ink)}
+code{font-size:.9em}
+</style>
+</head>
+<body><main>
+<p><a href="../">← Declared: project home</a></p>
+<div class="dl"><a href="declared_requests.csv" download>CSV (2.2 MB)</a><a href="declared_requests.parquet" download>Parquet (0.6 MB)</a><a href="codebook.csv" download>Codebook (CSV)</a><a href="LICENSE">License</a></div>
+<h1>Declared: request-level dataset of federal disaster declaration requests, 1953–2026</h1>
+<p>Version 1.0.0. One row per governor's or tribal government's request for a Major Disaster or Emergency declaration: <strong>4,914 requests, 3,611 approved and 1,303 turned down</strong>, decided 2 May 1953 to 26 November 2026. Each request is linked to NOAA-recorded damage, state population, FEMA's statewide per-capita indicator, Federal Public Assistance dollars and the political context on the request and decision dates. It is the analysis table behind the report <em>Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026</em> (<a href="https://johnpospisil.github.io/disaster-aid-politics/report/">report</a>, <a href="https://github.com/johnpospisil/disaster-aid-politics">code</a>).</p>
+<table>
+<thead>
+<tr>
+  <th>File</th>
+  <th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>declared_requests.csv</code></td>
+  <td>The table, UTF-8 CSV; dates as YYYY-MM-DD, booleans as True/False, missing as empty</td>
+</tr>
+<tr>
+  <td><code>declared_requests.parquet</code></td>
+  <td>The same table with column types kept</td>
+</tr>
+<tr>
+  <td><code>codebook.csv</code></td>
+  <td>One row per column: group, type, non-missing count, definition</td>
+</tr>
+</tbody>
+</table>
+<h2>Coverage and data cut</h2>
+<ul>
+<li><strong>Decisions made on or before 26 November 2026</strong>, the cut of the OpenFEMA download this release was built from. FEMA does not publish requests still pending, so they are absent, and recent approval rates and waits may change as those are decided.</li>
+<li>Request dates are usable from 1980; before that FEMA's request date is a copy of the decision date.</li>
+<li>NOAA damage covers all hazards from 1996 (before 1996: hail, wind and tornadoes only). Public Assistance dollars exist for declarations from 1998. Governor party and state population cover the 50 states and DC from 1980; Senate committee seats from 1993.</li>
+<li>All dollars are 2025 dollars (CPI-U).</li>
+</ul>
+<h2>Analysis samples</h2>
+<table>
+<thead>
+<tr>
+  <th>Sample</th>
+  <th>Filter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Approval models (1996–2026)</td>
+  <td><code>request_type == 'major_disaster' &amp; state_or_dc &amp; ~tribal &amp; request_year &gt;= 1996</code> (2,052 requests; the pooled logit keeps 1,924: NOAA-covered hazards with complete covariates, less 2 states and 1 hazard group in which every request had the same outcome; see <code>dap.models.approval</code>)</td>
+</tr>
+<tr>
+  <td>Headline approval rate since 1980</td>
+  <td><code>request_type == 'major_disaster' &amp; state_or_dc &amp; ~tribal &amp; request_year &gt;= 1980</code></td>
+</tr>
+<tr>
+  <td>Aid amounts (PPML, 1999–2026)</td>
+  <td><code>request_type == 'major_disaster' &amp; state_or_dc &amp; ~tribal &amp; approved == 1 &amp; pa_fed_2025.notna() &amp; noaa_hazard_covered &amp; request_year &gt;= 1999</code> (1,392 declarations)</td>
+</tr>
+<tr>
+  <td>Decision timing</td>
+  <td><code>timing_valid</code></td>
+</tr>
+</tbody>
+</table>
+<h2>Read before use</h2>
+<ul>
+<li><strong>NOAA damage is a public proxy, not FEMA's damage assessment.</strong> FEMA's preliminary damage assessments are not public. NOAA's Storm Events mostly leave out public-infrastructure, debris and emergency-response costs, and under-record some catastrophes almost entirely (Sandy in New York; $0 for the January 2025 Los Angeles fires). <code>flag_noaa_zero_or_missing</code> and <code>flag_noaa_below_pa</code> mark the clearest cases.</li>
+<li><strong>Program flags differ by outcome:</strong> for approvals they record what was declared, for denials what was requested.</li>
+<li><strong>Public Assistance exists only for approved requests</strong>, so it describes aid given a declaration and must not be used to explain approval.</li>
+<li><strong>Same-event links are heuristic.</strong> <code>later_approved_request</code> pairs a denial with a later approval for the same state, hazard group and incident start within 7 days; FEMA does not publish appeal links.</li>
+<li><strong>Associations only.</strong> The political variables describe circumstances on the request and decision dates. Nothing in these data shows why a request was approved or denied.</li>
+</ul>
+<h2>Sources</h2>
+<p>Built by <code>make all</code> from public sources; source URLs, retrieval dates and matching rules are in <a href="https://github.com/johnpospisil/disaster-aid-politics/blob/main/DATA.md">DATA.md</a>.</p>
+<ul>
+<li>FEMA OpenFEMA: Disaster Declarations Summaries (v2), Declaration Denials (v1), Public Assistance Funded Projects Details (v2). This dataset uses data from FEMA's OpenFEMA, but is not endorsed by FEMA. FEMA cannot vouch for analyses derived from these data.</li>
+<li>NOAA National Centers for Environmental Information, Storm Events Database.</li>
+<li>FEMA per-capita impact indicators, Federal Register notices (each cited in <code>data/reference/pc_thresholds.csv</code>).</li>
+<li>U.S. Census Bureau Population Estimates; U.S. Bureau of Labor Statistics CPI-U.</li>
+<li>MIT Election Data and Science Lab, U.S. President 1976–2024, doi:10.7910/DVN/42MVDX (CC0).</li>
+<li>Grossmann, Jordan and McCrain, Correlates of State Policy Project, IPPSR, Michigan State University (governor party 1980–2011); Wikidata (2012–2026, CC0).</li>
+<li>Lewis, Poole, Rosenthal, Boche, Rudkin and Sonnet, Voteview (Senate members).</li>
+<li>Stewart and Woon, Congressional Committee Assignments Data; the @unitedstates congress-legislators project (CC0).</li>
+</ul>
+<h2>License and citation</h2>
+<p>The dataset is released under <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0</a> (see <code>LICENSE</code>). The underlying federal data are public domain; please also cite the sources above, several of which ask for it. Cite the dataset with the repository's <code>CITATION.cff</code> (GitHub's &quot;Cite this repository&quot;).</p>
+<h2>Codebook</h2>
+<h3>Request</h3>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Type</th>
+  <th style="text-align:right">Non-missing</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>request_number</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>FEMA's declaration request number (<code>declarationRequestNumber</code>). The row key; unique.</td>
+</tr>
+<tr>
+  <td><code>source</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td><code>declarations</code> (approved; from Disaster Declarations Summaries) or <code>denials</code> (turned down; from Declaration Denials).</td>
+</tr>
+<tr>
+  <td><code>outcome</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td><code>approved</code> or <code>denied</code>.</td>
+</tr>
+<tr>
+  <td><code>request_type</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td><code>major_disaster</code> (DR) or <code>emergency</code> (EM). Fire Management grants are not included.</td>
+</tr>
+<tr>
+  <td><code>state</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td>Two-letter state or territory code of the requesting government (for tribal requests, the state FEMA records).</td>
+</tr>
+<tr>
+  <td><code>tribal</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Request from a tribal government rather than a governor.</td>
+</tr>
+<tr>
+  <td><code>incident_type</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td>FEMA's incident type as published (29 values, e.g. Severe Storm, Hurricane, Flood).</td>
+</tr>
+<tr>
+  <td><code>incident_name</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td>FEMA's declaration title (approvals) or incident name (denials), as published.</td>
+</tr>
+<tr>
+  <td><code>incident_id</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>FEMA incident ID.</td>
+</tr>
+<tr>
+  <td><code>incident_begin</code></td>
+  <td>date</td>
+  <td style="text-align:right">4,914</td>
+  <td>Incident start date (for denials, the requested incident start where recorded).</td>
+</tr>
+<tr>
+  <td><code>incident_end</code></td>
+  <td>date</td>
+  <td style="text-align:right">4,806</td>
+  <td>Incident end date; missing for some ongoing or undated incidents.</td>
+</tr>
+<tr>
+  <td><code>request_date</code></td>
+  <td>date</td>
+  <td style="text-align:right">4,912</td>
+  <td>Date of the governor's or tribe's request. Before 1980 FEMA's request dates are copies of the decision date and should not be used for timing.</td>
+</tr>
+<tr>
+  <td><code>decision_date</code></td>
+  <td>date</td>
+  <td style="text-align:right">4,914</td>
+  <td>Declaration date (approvals) or turndown date (<code>requestStatusDate</code>, denials).</td>
+</tr>
+<tr>
+  <td><code>disaster_number</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,611</td>
+  <td>FEMA disaster number (approvals only).</td>
+</tr>
+<tr>
+  <td><code>prog_ih</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Individuals and Households program: declared in any designated area (approvals) or requested (denials). The two are not directly comparable.</td>
+</tr>
+<tr>
+  <td><code>prog_ia</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Individual Assistance: declared in any designated area (approvals) or requested (denials).</td>
+</tr>
+<tr>
+  <td><code>prog_pa</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Public Assistance: declared in any designated area (approvals) or requested (denials).</td>
+</tr>
+<tr>
+  <td><code>prog_hm</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Hazard Mitigation: declared in any designated area (approvals) or requested (denials).</td>
+</tr>
+<tr>
+  <td><code>n_designated_areas</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,611</td>
+  <td>Number of designated-area rows in Disaster Declarations Summaries (approvals only).</td>
+</tr>
+<tr>
+  <td><code>n_counties</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,611</td>
+  <td>Number of those rows that are counties or county equivalents (FIPS county code other than 000); 0 for statewide-only designations (approvals only).</td>
+</tr>
+<tr>
+  <td><code>hazard_group</code></td>
+  <td>string</td>
+  <td style="text-align:right">4,914</td>
+  <td>Incident type grouped: severe_storm, flood, tropical, winter, fire, drought, geologic, biological, other. FEMA &quot;Fire&quot; incidents named as explosions (e.g. the 2001 terrorist attacks) are moved to other.</td>
+</tr>
+<tr>
+  <td><code>covid</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Biological incident decided 2020–2023 (the COVID-19 declarations).</td>
+</tr>
+<tr>
+  <td><code>state_or_dc</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>One of the 50 states or DC (false for territories).</td>
+</tr>
+<tr>
+  <td><code>approved</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>1 if approved, 0 if denied.</td>
+</tr>
+<tr>
+  <td><code>request_year</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,912</td>
+  <td>Calendar year of <code>request_date</code>.</td>
+</tr>
+<tr>
+  <td><code>decision_year</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Calendar year of <code>decision_date</code>.</td>
+</tr>
+<tr>
+  <td><code>decision_fy</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Federal fiscal year of <code>decision_date</code> (October–September; FY2026 starts 1 Oct 2025).</td>
+</tr>
+<tr>
+  <td><code>decision_days</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,912</td>
+  <td>Days from request to decision.</td>
+</tr>
+<tr>
+  <td><code>timing_valid</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td><code>decision_days</code> is usable: requested 1980 or later, with a non-negative lag.</td>
+</tr>
+<tr>
+  <td><code>later_approved_request</code></td>
+  <td>integer</td>
+  <td style="text-align:right">34</td>
+  <td>For a denial: the request number of a later approval for the same state and hazard group, with an incident start within 7 days (a likely appeal or re-request). A heuristic; FEMA does not publish appeal links.</td>
+</tr>
+<tr>
+  <td><code>later_approved_type</code></td>
+  <td>string</td>
+  <td style="text-align:right">34</td>
+  <td>Declaration type of that later approval.</td>
+</tr>
+<tr>
+  <td><code>flag_bad_request_date</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Request date missing or impossible (2 rows).</td>
+</tr>
+<tr>
+  <td><code>flag_negative_lag</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Request date after the decision date (11 rows).</td>
+</tr>
+</tbody>
+</table>
+<h3>Damage</h3>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Type</th>
+  <th style="text-align:right">Non-missing</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>noaa_window_capped</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>The incident window used for NOAA matching was capped at 60 days.</td>
+</tr>
+<tr>
+  <td><code>noaa_hazard_covered</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>NOAA Storm Events records this hazard (false for earthquakes, biological and other incidents, whose NOAA fields are then missing).</td>
+</tr>
+<tr>
+  <td><code>noaa_events</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>NOAA Storm Events in the same state, of a matching event type, beginning between 3 days before the incident start and 3 days after its end.</td>
+</tr>
+<tr>
+  <td><code>noaa_dmg_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">4,463</td>
+  <td>NOAA-recorded property + crop damage of those events, 2025 dollars (CPI-U, by event year).</td>
+</tr>
+<tr>
+  <td><code>noaa_dmg_property_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">4,390</td>
+  <td>NOAA-recorded property damage only, 2025 dollars.</td>
+</tr>
+<tr>
+  <td><code>noaa_events_with_damage</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>Matched events with damage above $0.</td>
+</tr>
+<tr>
+  <td><code>noaa_deaths</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>Direct + indirect deaths in matched events.</td>
+</tr>
+<tr>
+  <td><code>noaa_injuries</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>Direct + indirect injuries in matched events.</td>
+</tr>
+<tr>
+  <td><code>noaa_areas</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>Distinct counties and forecast zones with matched events.</td>
+</tr>
+<tr>
+  <td><code>noaa_counties</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,463</td>
+  <td>Distinct counties with matched events.</td>
+</tr>
+<tr>
+  <td><code>incident_year</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Calendar year of the incident start (decision year if missing).</td>
+</tr>
+<tr>
+  <td><code>state_pop</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,400</td>
+  <td>State population (Census, 1 July) in the incident year; states and DC from 1980 only.</td>
+</tr>
+<tr>
+  <td><code>threshold_fy</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Fiscal year whose FEMA statewide per-capita indicator applies: the FY of the decision date, or of the incident start from FY2024 (FEMA's rule change).</td>
+</tr>
+<tr>
+  <td><code>pc_threshold</code></td>
+  <td>number</td>
+  <td style="text-align:right">3,330</td>
+  <td>FEMA statewide per-capita impact indicator for that FY, nominal dollars per resident (from the Federal Register; FY1986 on).</td>
+</tr>
+<tr>
+  <td><code>pc_threshold_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">3,330</td>
+  <td>The same indicator in 2025 dollars (CPI-U of the calendar year before the FY).</td>
+</tr>
+<tr>
+  <td><code>noaa_dmg_pc_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">3,107</td>
+  <td><code>noaa_dmg_2025</code> ÷ <code>state_pop</code>.</td>
+</tr>
+<tr>
+  <td><code>noaa_ratio_to_threshold</code></td>
+  <td>number</td>
+  <td style="text-align:right">2,878</td>
+  <td><code>noaa_dmg_pc_2025</code> ÷ <code>pc_threshold_2025</code>. A public proxy for FEMA's damage test, not FEMA's own assessment.</td>
+</tr>
+<tr>
+  <td><code>noaa_full_coverage</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Incident in 1996 or later, when NOAA began recording all event types (before 1996 only hail, wind and tornadoes).</td>
+</tr>
+<tr>
+  <td><code>flag_noaa_zero_or_missing</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>NOAA covers the hazard but recorded $0 or nothing.</td>
+</tr>
+<tr>
+  <td><code>flag_noaa_below_pa</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Federal PA alone exceeds NOAA's total damage, so NOAA clearly under-records the event (e.g. Sandy in New York, the January 2025 Los Angeles fires).</td>
+</tr>
+</tbody>
+</table>
+<h3>Aid</h3>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Type</th>
+  <th style="text-align:right">Non-missing</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>pa_fed_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">1,811</td>
+  <td>Federal share obligated across Public Assistance projects, 2025 dollars (by declaration year). Approved declarations with PA project data only (declared 1998 on); projects first obligated by 1 Dec 2026.</td>
+</tr>
+<tr>
+  <td><code>pa_projects</code></td>
+  <td>integer</td>
+  <td style="text-align:right">1,811</td>
+  <td>Number of PA projects.</td>
+</tr>
+<tr>
+  <td><code>pa_fed_pc_2025</code></td>
+  <td>number</td>
+  <td style="text-align:right">1,741</td>
+  <td><code>pa_fed_2025</code> ÷ <code>state_pop</code>.</td>
+</tr>
+<tr>
+  <td><code>pa_ratio_to_threshold</code></td>
+  <td>number</td>
+  <td style="text-align:right">1,741</td>
+  <td><code>pa_fed_pc_2025</code> ÷ <code>pc_threshold_2025</code>. Exists only because a request was approved; do not use it as a control in approval models.</td>
+</tr>
+</tbody>
+</table>
+<h3>Politics</h3>
+<table>
+<thead>
+<tr>
+  <th>Column</th>
+  <th>Type</th>
+  <th style="text-align:right">Non-missing</th>
+  <th>Definition</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>president</code></td>
+  <td>string</td>
+  <td style="text-align:right">3,982</td>
+  <td>President in office on the decision date (inauguration day goes to the incoming president). Missing for decisions before 20 January 1977.</td>
+</tr>
+<tr>
+  <td><code>pres_party</code></td>
+  <td>string</td>
+  <td style="text-align:right">3,982</td>
+  <td><code>D</code> or <code>R</code>, the president's party.</td>
+</tr>
+<tr>
+  <td><code>admin</code></td>
+  <td>string</td>
+  <td style="text-align:right">3,982</td>
+  <td>Short administration label: Carter, Reagan, Bush 41, Clinton, Bush 43, Obama, Trump I, Biden, Trump II.</td>
+</tr>
+<tr>
+  <td><code>admin_changed</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Requested under one president and decided under the next.</td>
+</tr>
+<tr>
+  <td><code>prev_election</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,993</td>
+  <td>Year of the most recent presidential election before the request date.</td>
+</tr>
+<tr>
+  <td><code>prev_margin_dr</code></td>
+  <td>number</td>
+  <td style="text-align:right">3,804</td>
+  <td>State's presidential margin in that election, (Democratic − Republican) ÷ total votes, in percentage points (MEDSL; 1976 on).</td>
+</tr>
+<tr>
+  <td><code>prev_winner</code></td>
+  <td>string</td>
+  <td style="text-align:right">3,804</td>
+  <td>Party that carried the state in that election.</td>
+</tr>
+<tr>
+  <td><code>abs_margin</code></td>
+  <td>number</td>
+  <td style="text-align:right">3,804</td>
+  <td>Absolute value of <code>prev_margin_dr</code>.</td>
+</tr>
+<tr>
+  <td><code>swing3</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,804</td>
+  <td><code>abs_margin</code> under 3 points.</td>
+</tr>
+<tr>
+  <td><code>swing5</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,804</td>
+  <td><code>abs_margin</code> under 5 points.</td>
+</tr>
+<tr>
+  <td><code>swing10</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,804</td>
+  <td><code>abs_margin</code> under 10 points.</td>
+</tr>
+<tr>
+  <td><code>swing</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,804</td>
+  <td>The default swing definition, equal to <code>swing5</code>.</td>
+</tr>
+<tr>
+  <td><code>state_won_by_pres_party</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,793</td>
+  <td>The state voted for the president's party in that election.</td>
+</tr>
+<tr>
+  <td><code>gov_party</code></td>
+  <td>string</td>
+  <td style="text-align:right">3,400</td>
+  <td>Governor's party on the request date (DC: the mayor's). States and DC, 1980 on.</td>
+</tr>
+<tr>
+  <td><code>gov_copartisan</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">3,400</td>
+  <td>Governor in the president's party; independent governors count as not co-partisan.</td>
+</tr>
+<tr>
+  <td><code>pres_election_year</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Decision made in a presidential election year.</td>
+</tr>
+<tr>
+  <td><code>midterm_year</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">4,914</td>
+  <td>Decision made in a midterm election year.</td>
+</tr>
+<tr>
+  <td><code>days_to_next_election</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Days from the decision to the next federal general election.</td>
+</tr>
+<tr>
+  <td><code>congress</code></td>
+  <td>integer</td>
+  <td style="text-align:right">4,914</td>
+  <td>Congress in session on the request date (each begins 3 January of an odd year).</td>
+</tr>
+<tr>
+  <td><code>sen_d</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,442</td>
+  <td>State's Democratic senators in that Congress (Voteview; 96th Congress, 1979, on).</td>
+</tr>
+<tr>
+  <td><code>sen_r</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,442</td>
+  <td>State's Republican senators.</td>
+</tr>
+<tr>
+  <td><code>sen_i</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,442</td>
+  <td>State's independent senators.</td>
+</tr>
+<tr>
+  <td><code>sen_copartisan</code></td>
+  <td>integer</td>
+  <td style="text-align:right">3,442</td>
+  <td>State's senators in the president's party; independents count as Democrats (all since 1979 caucused with them). Missing for DC and territories.</td>
+</tr>
+<tr>
+  <td><code>sen_on_approps</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">2,862</td>
+  <td>A senator from the state sat on Appropriations in that Congress (103rd Congress, 1993, on).</td>
+</tr>
+<tr>
+  <td><code>sen_on_epw</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">2,862</td>
+  <td>A senator from the state sat on Environment and Public Works.</td>
+</tr>
+<tr>
+  <td><code>sen_on_hsgac</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">2,862</td>
+  <td>A senator from the state sat on Homeland Security and Governmental Affairs.</td>
+</tr>
+<tr>
+  <td><code>sen_on_fema_committee</code></td>
+  <td>boolean</td>
+  <td style="text-align:right">2,862</td>
+  <td>Any of the three committees above.</td>
+</tr>
+</tbody>
+</table>
+
+</main></body>
+</html>

@@ -1,0 +1,40 @@
+# Publish the project site (landing page, report, state explorer, dataset) to GitHub Pages.
+# The site is assembled from committed files by src/dap/site.py (standard library only); nothing is
+# rebuilt here, because rebuilding the report needs the ~570 MB data download (`make all`).
+# One-time setup: Settings → Pages → Source: "GitHub Actions". Pushes deploy only while the repository is
+# public (Pages on a private repository needs a paid plan, and its site is public anyway); a manual run
+# from the Actions tab always deploys.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: [site/**, report/index.html, app/**, dataset/**, reports/figures/hero_approval_curves.png,
+            src/dap/site.py, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || !github.event.repository.private
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 src/dap/site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

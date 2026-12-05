@@ -23,7 +23,8 @@ T = ROOT / "reports" / "tables"
 OUT = ROOT / "reports" / "validation"
 REPORT = ROOT / "report" / "index.qmd"
 NEUTRAL_FILES = [REPORT, ROOT / "README.md", ROOT / "reports" / "figures" / "README.md", ROOT / "app" / "index.html",
-                 ROOT / "reports" / "distribution" / "posts.md"]
+                 ROOT / "reports" / "distribution" / "posts.md", ROOT / "site" / "index.html",
+                 ROOT / "dataset" / "README.md"]
 ADMINS = ap.ADMINS
 ALL_ADMINS = ["Carter", "Reagan", "Bush 41", *ADMINS]
 

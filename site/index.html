@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026</title>
+<meta name="description" content="Every request for a federal disaster declaration since 1980, including the 1,303 turned down, compared with recorded damage and the political context, for every administration the same way.">
+<meta property="og:title" content="Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026">
+<meta property="og:description" content="Every request for a federal disaster declaration since 1980, including the 1,303 turned down, compared with recorded damage and the political context.">
+<meta property="og:image" content="https://johnpospisil.github.io/disaster-aid-politics/figures/hero_approval_curves.png">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#10191e);--ink:light-dark(#121212,#eef2f4);--ink2:light-dark(#5e6367,#9ba6ad);--rule:light-dark(#d9dee1,#2b3940);--panel:light-dark(#e3ecf0,#18252c);--link:light-dark(#1a66bd,#6fb0f5)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Inter,system-ui,sans-serif}
+.band{padding:clamp(28px,5vw,64px) max(5vw,18px)}
+.wrap{max-width:980px;margin:0 auto}
+.top{background:var(--panel)}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px)}
+h2{font-size:26px;margin:0 0 14px}
+.dek{color:var(--ink2);font-size:19px;max-width:44em;margin:16px 0 0}
+a{color:var(--link)}
+a:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));margin-top:28px;border-top:1px solid var(--rule)}
+.figs div{padding:14px 16px 0 0}
+.figs b{display:block;font:600 clamp(26px,3vw,34px)/1.1 "Source Serif 4",Georgia,serif}
+.figs span{display:block;font-size:14px;color:var(--ink2);line-height:1.4}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:18px}
+.card{display:block;border:1px solid var(--rule);border-radius:8px;padding:20px;text-decoration:none;color:var(--ink)}
+.card:hover{border-color:var(--ink2)}
+.card b{display:block;font:600 21px/1.2 "Source Serif 4",Georgia,serif;margin-bottom:6px;color:var(--link)}
+.card span{color:var(--ink2);font-size:15px}
+ul{padding-left:1.2em;margin:0}
+li{margin:0 0 10px}
+figure{margin:0}
+figure img{width:100%;height:auto;border:1px solid var(--rule);border-radius:8px;background:#fff}
+figcaption{color:var(--ink2);font-size:14px;margin-top:8px}
+.small{color:var(--ink2);font-size:14px}
+.small p{margin:0 0 10px}
+code{font-size:.92em}
+</style>
+</head>
+<body>
+<header class="band top">
+<div class="wrap">
+<h1>Declared: Damage, Politics and Federal Disaster Declarations, 1980–2026</h1>
+<p class="dek">When a disaster overwhelms a state, its governor asks the President for a federal declaration. This project compares every request on record, including those turned down, with the recorded damage and the political context, and runs the same analysis for every administration.</p>
+<div class="figs">
+<div><b>4,914</b><span>requests for a major-disaster or emergency declaration</span></div>
+<div><b>1,303</b><span>of them turned down</span></div>
+<div><b>9</b><span>administrations, Carter to Trump II, each modeled the same way</span></div>
+<div><b>26 Nov 2026</b><span>last decision in the data</span></div>
+</div>
+</div>
+</header>
+
+<main>
+<section class="band">
+<div class="wrap cards">
+<a class="card" href="report/"><b>Read the report</b><span>Findings, methods and results by administration, with robustness checks, limitations and what the analysis does not claim.</span></a>
+<a class="card" href="explorer/"><b>Explore a state</b><span>Every request a state filed since 1980 on one timeline: recorded damage, the aid that followed and the days to a decision.</span></a>
+<a class="card" href="data/"><b>Get the data</b><span>One row per request, 84 columns, as CSV or parquet with a codebook. CC BY 4.0.</span></a>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<h2>Findings</h2>
+<ul>
+<li><b>Damage, not politics, decides most requests.</b> Across 1,924 major-disaster requests from 1996 to 2026, recorded damage and deaths are by far the strongest predictors of approval.</li>
+<li><b>Political variables matter little, and the small associations are fragile.</b> A governor from the president's party is associated with approval about 3 points higher (+2.9 to +4.3 across 96 specifications; p from 0.01 to 0.12). Swing states are not approved more often under any of six definitions.</li>
+<li><b>Aid dollars follow damage.</b> The co-partisan-governor gap in Public Assistance dollars rests on a handful of catastrophes, under administrations of both parties, and disappears without them.</li>
+<li><b>Decisions have slowed under each recent administration.</b> The median wait from request to decision rose from about a week (Reagan to Clinton) to 11–12 days (Bush 43, Obama), 16 (Trump I), 20 (Biden) and 50 (Trump II, requests to April 2026).</li>
+<li><b>2025–26 is the largest departure from the historical pattern.</b> Against a model fitted only on earlier years, Trump II's first 445 days were approved at 69% versus 87% predicted, with the shortfall among other-party governors. Obama's first 445 days ran above prediction (92% vs 80%), with the excess among co-partisan governors.</li>
+<li><b>These are associations, not evidence of intent.</b> NOAA's damage figures are a noisy stand-in for FEMA's own assessments, and FEMA weighs information these data do not contain.</li>
+</ul>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap">
+<figure>
+<img src="figures/hero_approval_curves.png" width="2839" height="1148" alt="Two panels of predicted approval against NOAA damage relative to FEMA's per-capita indicator, log scale, with 95% bands. Approval rises from about 70–78% at low damage to about 99% at 100 times the indicator. Swing states sit about 5 points below other states, with overlapping bands. Same-party governors sit about 3 points above others, mostly below the indicator.">
+<figcaption>Predicted approval by recorded damage, 1996–2026 major-disaster requests. Details in the <a href="report/">report</a>.</figcaption>
+</figure>
+</div>
+</section>
+
+<section class="band" style="padding-top:0">
+<div class="wrap small">
+<p>Damage-controlled models cover 1996–2026, because NOAA recorded only hail, wind and tornadoes before 1996; aid models cover 1999–2026. All dollars are 2025 dollars (CPI-U). The data include decisions made up to 26 November 2026; FEMA does not publish requests still pending.</p>
+<p>Sources: FEMA OpenFEMA, NOAA Storm Events, Census, BLS, the Federal Register, MEDSL, Correlates of State Policy, Wikidata, Voteview and Stewart &amp; Woon; details in <a href="https://github.com/johnpospisil/disaster-aid-politics/blob/main/DATA.md">DATA.md</a>. This project uses data from FEMA's OpenFEMA, but is not endorsed by FEMA. FEMA cannot vouch for analyses derived from these data.</p>
+<p>Code: <a href="https://github.com/johnpospisil/disaster-aid-politics">github.com/johnpospisil/disaster-aid-politics</a> (MIT license; <code>make all</code> rebuilds everything from public sources). Data: CC BY 4.0. To cite, use the repository's “Cite this repository” button.</p>
+</div>
+</section>
+</main>
+</body>
+</html>

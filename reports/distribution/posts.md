@@ -2,7 +2,7 @@
 
 Drafts for the channels in spec §9. Nothing here has been posted. Before posting:
 
-- Replace `<report link>`, `<explorer link>` and `<repo link>` with public URLs. The report is a single self-contained HTML file (`make report`); the state explorer and the reviewer memo are private claude.ai artifacts until shared from their pages; the repository is private.
+- The links below point to the project site (https://johnpospisil.github.io/disaster-aid-politics/) and the repository. They work only once the repository is public and GitHub Pages is switched on (Settings → Pages → Source: GitHub Actions); until then they return 404. Open each one before posting.
 - Wait for the political scientist's review (P25) if any finding changes.
 - Keep the wording neutral: associations, never intent; every administration described the same way.
 
@@ -29,7 +29,7 @@ The largest out-of-sample departure is 2025–26: Trump II's first 445 days were
 
 The weak point is damage measurement: NOAA Storm Events is a public proxy for FEMA's own assessments and misses some catastrophes almost entirely. I'd especially welcome views on identification, the swing definition and whether FEMA's preliminary damage assessments (about 2008 on) are worth collecting.
 
-Report: `<report link>` · Code and data pipeline: `<repo link>` (`make all` rebuilds everything from public sources)
+Report: https://johnpospisil.github.io/disaster-aid-politics/report/ · Data (one row per request, CSV with codebook): https://johnpospisil.github.io/disaster-aid-politics/data/ · Code: https://github.com/johnpospisil/disaster-aid-politics (`make all` rebuilds everything from public sources)
 
 ---
 
@@ -47,7 +47,7 @@ A new analysis of every governor's request for a federal disaster declaration si
 
 All figures are associations, not evidence of intent. Damage comes from NOAA's Storm Events database, which under-records some catastrophes (it records $0 for the January 2025 Los Angeles fires).
 
-Full report, methods and limitations: `<report link>`. Every state's requests on one timeline: `<explorer link>`. Happy to walk through the data or run a state-specific cut.
+Full report, methods and limitations: https://johnpospisil.github.io/disaster-aid-politics/report/. Every state's requests on one timeline: https://johnpospisil.github.io/disaster-aid-politics/explorer/. Happy to walk through the data or run a state-specific cut.
 
 ---
 
@@ -61,9 +61,9 @@ Since 1980, [State] has asked for a federal disaster or emergency declaration [N
 
 These are raw rates. They do not adjust for how severe each disaster was, which is the main driver of approval nationally. A state with many small requests will show a lower rate for that reason alone.
 
-The interactive explorer shows each request on a timeline, with its recorded damage relative to FEMA's threshold, the aid that followed and the decision time: `<explorer link>#[ST]`. The national analysis, with methods: `<report link>`.
+The interactive explorer shows each request on a timeline, with its recorded damage relative to FEMA's threshold, the aid that followed and the decision time: https://johnpospisil.github.io/disaster-aid-politics/explorer/#[ST]. The national analysis, with methods: https://johnpospisil.github.io/disaster-aid-politics/report/.
 
-**Example, Texas:** 93 of 138 requests approved since 1980 (67%), against 81% across all states. Median wait 7 days (all states 10). $30.3 billion in Public Assistance since 1998. Raw rates, not adjusted for damage. Link: `<explorer link>#TX`.
+**Example, Texas:** 93 of 138 requests approved since 1980 (67%), against 81% across all states. Median wait 7 days (all states 10). $30.3 billion in Public Assistance since 1998. Raw rates, not adjusted for damage. Link: https://johnpospisil.github.io/disaster-aid-politics/explorer/#TX.
 
 ---
 
@@ -86,7 +86,7 @@ None of this shows intent. Damage data are imperfect, and FEMA weighs things the
 
 **Discussion questions:** FEMA's Review Council has discussed raising the damage threshold and shifting smaller disasters to states. Would a higher, firmer threshold make these decisions less open to politics, or just move the discretion elsewhere? And what would convince you that political alignment, rather than event size or region, explains a gap like 2025–26's?
 
-Methods and full results: `<report link>`
+Methods and full results: https://johnpospisil.github.io/disaster-aid-politics/report/
 
 ---
 
@@ -104,4 +104,4 @@ Tools: Python (pandas, statsmodels, lifelines), matplotlib, Quarto.
 
 How to read it: "damage-adjusted" approval is the average predicted approval if every 1996–2026 request had been decided under that administration, from a logit with damage, deaths, hazard and state controls. Waits are Kaplan–Meier medians from request to decision; requests still pending aren't published, so the most recent waits are understated. Associations only, not evidence of intent.
 
-Full report and code: `<report link>`
+Full report and code: https://johnpospisil.github.io/disaster-aid-politics/report/

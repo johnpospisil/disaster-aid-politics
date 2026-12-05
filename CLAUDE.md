@@ -71,3 +71,4 @@ Full project spec: [28-disaster-aid-politics.md](28-disaster-aid-politics.md). R
 - [ ] **S01: County-level IA approval rates.**
 - [ ] **S02: SBA disaster loans as a second aid channel.**
 - [ ] **S03: Climate trend in declarations and inflation-adjusted costs over time.**
+- [x] ✅ DONE! **S04: Website and release dataset.** _Done 2026-12-04: `make dataset` exports the analysis table (4,914 requests × 84 columns, decisions to 26 Nov 2026) as CSV + parquet with a codebook, sample filters, caveats and source credits (CC BY 4.0); `make site` assembles a landing page, the report, the state explorer and the dataset page in `_site/`, and a Pages workflow deploys it once the repo is public; MIT LICENSE and CITATION.cff (Zenodo-ready); posts.md links filled; fixed pre-1977 decisions being labelled Carter (no reported number changes); 193 tests._

@@ -14,4 +14,4 @@ data/processed/*
 
 report/_freeze/
 report/*_files/
-report/index.html
+_site/

@@ -1,0 +1,11 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+The files in this folder (declared_requests.csv, declared_requests.parquet, codebook.csv, README.md) are licensed
+under the Creative Commons Attribution 4.0 International License. You may share and adapt them for any purpose,
+provided you give appropriate credit, link to the license and indicate if changes were made.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode
+
+The underlying U.S. federal data (FEMA, NOAA, Census, BLS, Federal Register) are in the public domain. MEDSL,
+Wikidata and @unitedstates data are CC0. Correlates of State Policy, Voteview and Stewart and Woon ask to be cited;
+see README.md.

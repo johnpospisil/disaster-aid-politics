@@ -1,0 +1,85 @@
+column,group,type,non_missing,definition
+request_number,Request,integer,4914,FEMA's declaration request number (`declarationRequestNumber`). The row key; unique.
+source,Request,string,4914,`declarations` (approved; from Disaster Declarations Summaries) or `denials` (turned down; from Declaration Denials).
+outcome,Request,string,4914,`approved` or `denied`.
+request_type,Request,string,4914,`major_disaster` (DR) or `emergency` (EM). Fire Management grants are not included.
+state,Request,string,4914,"Two-letter state or territory code of the requesting government (for tribal requests, the state FEMA records)."
+tribal,Request,boolean,4914,Request from a tribal government rather than a governor.
+incident_type,Request,string,4914,"FEMA's incident type as published (29 values, e.g. Severe Storm, Hurricane, Flood)."
+incident_name,Request,string,4914,"FEMA's declaration title (approvals) or incident name (denials), as published."
+incident_id,Request,integer,4914,FEMA incident ID.
+incident_begin,Request,date,4914,"Incident start date (for denials, the requested incident start where recorded)."
+incident_end,Request,date,4806,Incident end date; missing for some ongoing or undated incidents.
+request_date,Request,date,4912,Date of the governor's or tribe's request. Before 1980 FEMA's request dates are copies of the decision date and should not be used for timing.
+decision_date,Request,date,4914,"Declaration date (approvals) or turndown date (`requestStatusDate`, denials)."
+disaster_number,Request,integer,3611,FEMA disaster number (approvals only).
+prog_ih,Request,boolean,4914,Individuals and Households program: declared in any designated area (approvals) or requested (denials). The two are not directly comparable.
+prog_ia,Request,boolean,4914,Individual Assistance: declared in any designated area (approvals) or requested (denials).
+prog_pa,Request,boolean,4914,Public Assistance: declared in any designated area (approvals) or requested (denials).
+prog_hm,Request,boolean,4914,Hazard Mitigation: declared in any designated area (approvals) or requested (denials).
+n_designated_areas,Request,integer,3611,Number of designated-area rows in Disaster Declarations Summaries (approvals only).
+n_counties,Request,integer,3611,Number of those rows that are counties or county equivalents (FIPS county code other than 000); 0 for statewide-only designations (approvals only).
+hazard_group,Request,string,4914,"Incident type grouped: severe_storm, flood, tropical, winter, fire, drought, geologic, biological, other. FEMA ""Fire"" incidents named as explosions (e.g. the 2001 terrorist attacks) are moved to other."
+covid,Request,boolean,4914,Biological incident decided 2020–2023 (the COVID-19 declarations).
+state_or_dc,Request,boolean,4914,One of the 50 states or DC (false for territories).
+approved,Request,integer,4914,"1 if approved, 0 if denied."
+request_year,Request,integer,4912,Calendar year of `request_date`.
+decision_year,Request,integer,4914,Calendar year of `decision_date`.
+decision_fy,Request,integer,4914,Federal fiscal year of `decision_date` (October–September; FY2026 starts 1 Oct 2025).
+decision_days,Request,integer,4912,Days from request to decision.
+timing_valid,Request,boolean,4914,"`decision_days` is usable: requested 1980 or later, with a non-negative lag."
+later_approved_request,Request,integer,34,"For a denial: the request number of a later approval for the same state and hazard group, with an incident start within 7 days (a likely appeal or re-request). A heuristic; FEMA does not publish appeal links."
+later_approved_type,Request,string,34,Declaration type of that later approval.
+flag_bad_request_date,Request,boolean,4914,Request date missing or impossible (2 rows).
+flag_negative_lag,Request,boolean,4914,Request date after the decision date (11 rows).
+noaa_window_capped,Damage,boolean,4914,The incident window used for NOAA matching was capped at 60 days.
+noaa_hazard_covered,Damage,boolean,4914,"NOAA Storm Events records this hazard (false for earthquakes, biological and other incidents, whose NOAA fields are then missing)."
+noaa_events,Damage,integer,4463,"NOAA Storm Events in the same state, of a matching event type, beginning between 3 days before the incident start and 3 days after its end."
+noaa_dmg_2025,Damage,number,4463,"NOAA-recorded property + crop damage of those events, 2025 dollars (CPI-U, by event year)."
+noaa_dmg_property_2025,Damage,number,4390,"NOAA-recorded property damage only, 2025 dollars."
+noaa_events_with_damage,Damage,integer,4463,Matched events with damage above $0.
+noaa_deaths,Damage,integer,4463,Direct + indirect deaths in matched events.
+noaa_injuries,Damage,integer,4463,Direct + indirect injuries in matched events.
+noaa_areas,Damage,integer,4463,Distinct counties and forecast zones with matched events.
+noaa_counties,Damage,integer,4463,Distinct counties with matched events.
+incident_year,Damage,integer,4914,Calendar year of the incident start (decision year if missing).
+state_pop,Damage,integer,3400,"State population (Census, 1 July) in the incident year; states and DC from 1980 only."
+threshold_fy,Damage,integer,4914,"Fiscal year whose FEMA statewide per-capita indicator applies: the FY of the decision date, or of the incident start from FY2024 (FEMA's rule change)."
+pc_threshold,Damage,number,3330,"FEMA statewide per-capita impact indicator for that FY, nominal dollars per resident (from the Federal Register; FY1986 on)."
+pc_threshold_2025,Damage,number,3330,The same indicator in 2025 dollars (CPI-U of the calendar year before the FY).
+noaa_dmg_pc_2025,Damage,number,3107,`noaa_dmg_2025` ÷ `state_pop`.
+noaa_ratio_to_threshold,Damage,number,2878,"`noaa_dmg_pc_2025` ÷ `pc_threshold_2025`. A public proxy for FEMA's damage test, not FEMA's own assessment."
+pa_fed_2025,Aid,number,1811,"Federal share obligated across Public Assistance projects, 2025 dollars (by declaration year). Approved declarations with PA project data only (declared 1998 on); projects first obligated by 1 Dec 2026."
+pa_projects,Aid,integer,1811,Number of PA projects.
+pa_fed_pc_2025,Aid,number,1741,`pa_fed_2025` ÷ `state_pop`.
+pa_ratio_to_threshold,Aid,number,1741,`pa_fed_pc_2025` ÷ `pc_threshold_2025`. Exists only because a request was approved; do not use it as a control in approval models.
+noaa_full_coverage,Damage,boolean,4914,"Incident in 1996 or later, when NOAA began recording all event types (before 1996 only hail, wind and tornadoes)."
+flag_noaa_zero_or_missing,Damage,boolean,4914,NOAA covers the hazard but recorded $0 or nothing.
+flag_noaa_below_pa,Damage,boolean,4914,"Federal PA alone exceeds NOAA's total damage, so NOAA clearly under-records the event (e.g. Sandy in New York, the January 2025 Los Angeles fires)."
+president,Politics,string,3982,President in office on the decision date (inauguration day goes to the incoming president). Missing for decisions before 20 January 1977.
+pres_party,Politics,string,3982,"`D` or `R`, the president's party."
+admin,Politics,string,3982,"Short administration label: Carter, Reagan, Bush 41, Clinton, Bush 43, Obama, Trump I, Biden, Trump II."
+admin_changed,Politics,boolean,4914,Requested under one president and decided under the next.
+prev_election,Politics,integer,3993,Year of the most recent presidential election before the request date.
+prev_margin_dr,Politics,number,3804,"State's presidential margin in that election, (Democratic − Republican) ÷ total votes, in percentage points (MEDSL; 1976 on)."
+prev_winner,Politics,string,3804,Party that carried the state in that election.
+abs_margin,Politics,number,3804,Absolute value of `prev_margin_dr`.
+swing3,Politics,boolean,3804,`abs_margin` under 3 points.
+swing5,Politics,boolean,3804,`abs_margin` under 5 points.
+swing10,Politics,boolean,3804,`abs_margin` under 10 points.
+swing,Politics,boolean,3804,"The default swing definition, equal to `swing5`."
+state_won_by_pres_party,Politics,boolean,3793,The state voted for the president's party in that election.
+gov_party,Politics,string,3400,"Governor's party on the request date (DC: the mayor's). States and DC, 1980 on."
+gov_copartisan,Politics,boolean,3400,Governor in the president's party; independent governors count as not co-partisan.
+pres_election_year,Politics,boolean,4914,Decision made in a presidential election year.
+midterm_year,Politics,boolean,4914,Decision made in a midterm election year.
+days_to_next_election,Politics,integer,4914,Days from the decision to the next federal general election.
+congress,Politics,integer,4914,Congress in session on the request date (each begins 3 January of an odd year).
+sen_d,Politics,integer,3442,"State's Democratic senators in that Congress (Voteview; 96th Congress, 1979, on)."
+sen_r,Politics,integer,3442,State's Republican senators.
+sen_i,Politics,integer,3442,State's independent senators.
+sen_copartisan,Politics,integer,3442,State's senators in the president's party; independents count as Democrats (all since 1979 caucused with them). Missing for DC and territories.
+sen_on_approps,Politics,boolean,2862,"A senator from the state sat on Appropriations in that Congress (103rd Congress, 1993, on)."
+sen_on_epw,Politics,boolean,2862,A senator from the state sat on Environment and Public Works.
+sen_on_hsgac,Politics,boolean,2862,A senator from the state sat on Homeland Security and Governmental Affairs.
+sen_on_fema_committee,Politics,boolean,2862,Any of the three committees above.

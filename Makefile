@@ -1,4 +1,4 @@
-.PHONY: ref-thresholds setup test lint ingest-fema ingest-noaa ingest-ref build models figures report app validate all clean
+.PHONY: ref-thresholds setup test lint ingest-fema ingest-noaa ingest-ref build models figures report app validate dataset site all clean
 
 UV := uv run
 
@@ -45,7 +45,7 @@ figures:
 report:
 	JUPYTER_PATH=$(CURDIR)/report/jupyter uv run quarto render report/index.qmd
 
-all: ingest-fema ingest-noaa ingest-ref build models figures report app validate
+all: ingest-fema ingest-noaa ingest-ref build models figures report app validate dataset site
 
 clean:
 	rm -rf data/interim/* data/processed/* reports/figures/* reports/tables/*
@@ -55,3 +55,9 @@ app:
 
 validate:
 	$(UV) python -m dap.validate
+
+dataset:
+	$(UV) python -m dap.release
+
+site:
+	python3 src/dap/site.py

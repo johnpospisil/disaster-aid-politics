@@ -41,7 +41,7 @@ OpenFEMA and NOAA data are U.S. federal government works (public domain). Licens
 | unitedstates/congress-legislators (116th–119th committees) | CC0 1.0 | The @unitedstates project |
 | News and policy sources for 2025–26 (AP, E&E News, Rumbach, Tennessee Lookout, BPC, NLC) | Cited and linked only; no text or data redistributed | See [2025–26 reporting](#202526-reporting-p20-retrieved-2026-12-02) |
 
-What the repository itself redistributes: the hand-curated tables in `data/reference/` (built from the public-domain and CC0 sources above, each row or file cited), the derived output tables in `reports/tables/`, and `app/data.json` (derived from the analysis table). Raw downloads are not committed.
+What the repository itself redistributes: the hand-curated tables in `data/reference/` (built from the public-domain and CC0 sources above, each row or file cited), the derived output tables in `reports/tables/`, `app/data.json` (derived from the analysis table) and the release dataset in `dataset/` (the full analysis table, CC BY 4.0, with the source credits above in its README). Raw downloads are not committed.
 
 ## P02 access-check findings (2026-12-01)
 
@@ -256,3 +256,11 @@ One row per request (4,914), with the request panel plus these columns:
 ## State explorer export (P23, 2026-12-03)
 
 `make app` (`src/dap/viz/explorer.py`) writes `app/data.json` from `data/processed/requests_analysis.parquet`: 3,425 requests filed 1980–2026 by states, DC and territories (tribal requests excluded), one record each. Damage ÷ indicator is shown only where NOAA covers the hazard (`noaa_full_coverage`), days to decision only where `timing_valid`, PA in 2025 $. Comparison figures in the app are raw rates for the 50 states and DC, not damage-adjusted. Data cut 2026-11-26; pending requests are not published by FEMA and so are absent.
+
+## Release dataset and website (S04, 2026-12-04)
+
+`make dataset` (`src/dap/release.py`) exports `data/processed/requests_analysis.parquet` unchanged in content to `dataset/declared_requests.{csv,parquet}`: 4,914 rows × 84 columns, decisions 2 May 1953 to 26 November 2026. Whole-number float columns (counts, Senate seats) become integers, other floats are rounded to 6 decimals and timestamps to dates. `dataset/codebook.csv` and `dataset/README.md` define every column (the export fails if a column is undocumented), with the analysis-sample filters and caveats; `dataset/index.html` is the same page for the website. License CC BY 4.0 (`dataset/LICENSE`).
+
+Building the release found one labelling error, now fixed in `dap.build.politics`: the 932 requests decided before 20 January 1977 had been labelled with the Carter administration, because the presidents table starts in 1977 and earlier dates fell back to its first row. They now have no president, and the president-dependent variables (`gov_copartisan`, `state_won_by_pres_party`, `sen_copartisan`) are missing for them. Every analysis uses requests from 1980 on, so no table, figure or reported number changes; six requests filed under Ford in January 1977 and decided under Carter are now flagged `admin_changed`.
+
+`make site` (`src/dap/site.py`, standard library only) assembles `_site/`: the landing page `site/index.html`, `report/index.html` at `/report/`, the state explorer at `/explorer/` and the dataset at `/data/`. `.github/workflows/pages.yml` deploys it to GitHub Pages; pushes deploy only while the repository is public.
